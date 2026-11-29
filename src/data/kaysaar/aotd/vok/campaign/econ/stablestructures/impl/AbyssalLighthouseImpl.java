@@ -73,8 +73,8 @@ public class AbyssalLighthouseImpl extends AoTDStableStructureImpl {
     @Override
     public void createTooltipForEffectSection(TooltipMakerAPI tooltip, AoTDStableStructureTooltipMode mode) {
         tooltip.addPara("Reduces the abyssal hyperspace penalties to fleet sensor range and maximum burn by %s "
-                        + "within %s light-years of this system. Using Compound in range reduces the burn penalty by %s in total. "
+                        + "within %s light-years of this system."
                         + "Only one Abyssal Lighthouse may exist at a time.",
-                5f, Misc.getHighlightColor(), "30%", String.valueOf(getRangeLY(getAICoreId())), "80%");
+                5f, Misc.getHighlightColor(), "30%", String.valueOf(getRangeLY(getAICoreId())));
     }
 }

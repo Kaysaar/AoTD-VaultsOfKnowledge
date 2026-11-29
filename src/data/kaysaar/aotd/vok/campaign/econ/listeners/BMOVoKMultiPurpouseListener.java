@@ -4,6 +4,7 @@ import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.econ.Industry;
 import com.fs.starfarer.api.campaign.econ.MarketAPI;
 import com.fs.starfarer.api.combat.MutableStat;
+import com.fs.starfarer.api.impl.campaign.econ.impl.BaseIndustry;
 import com.fs.starfarer.api.impl.campaign.ids.Industries;
 import data.kaysaar.aotd.tot.scripts.trade.AoTDIsolationUtils;
 import data.kaysaar.aotd.vok.Ids.AoTDIndustries;
@@ -11,6 +12,7 @@ import data.kaysaar.aotd.vok.campaign.econ.colonydevelopment.impl.AbyssalFrontie
 import data.kaysaar.aotd.vok.campaign.econ.colonydevelopment.impl.BoreCity;
 import data.kaysaar.aotd.vok.campaign.econ.colonydevelopment.models.ColonyDevelopmentCondition;
 import data.kaysaar.aotd.vok.campaign.econ.colonydevelopment.models.ColonyDevelopmentManager;
+import data.kaysaar.aotd.vok.campaign.econ.conditions.GnajidAICCondition;
 import kaysaar.bmo.listeners.BuildingMenuListener;
 
 import java.util.HashSet;
@@ -48,6 +50,15 @@ public class BMOVoKMultiPurpouseListener implements BuildingMenuListener {
         }
 
        return  new HashSet<>();
+    }
+
+    @Override
+    public float getIndustryConstructionSpeedBonus(Industry ind, MarketAPI market, boolean isForUpgrade) {
+        if (ind instanceof BaseIndustry && market.getFaction() != null && market.getFaction().isPlayerFaction()
+                && market.hasCondition(GnajidAICCondition.CONDITION_ID)) {
+            return GnajidAICCondition.CONSTRUCTION_BONUS;
+        }
+        return 0f;
     }
 
     @Override
