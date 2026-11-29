@@ -147,7 +147,7 @@
 		"spriteWidth":71.00377,
 		"spriteHeight":192,
 		"customDescriptionId":"aotd_abyssal_lighthouse",
-		"interactionImage":"graphics/illustrations/abyssal_light.jpg",
+		"interactionImage":"graphics/illustrations/aotd_abyssal_lighthouse.png",
 		"tags":["aotd_abyssal_lighthouse", "neutrino_high", "objective"],
 		"layers":[STATIONS, BELOW_STATIONS],
 		"pluginClass":"com.fs.starfarer.api.impl.campaign.aotd_entities.AbyssalLighthouseEntityPlugin",
