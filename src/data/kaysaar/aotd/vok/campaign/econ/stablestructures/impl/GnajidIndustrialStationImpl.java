@@ -96,7 +96,7 @@ public class GnajidIndustrialStationImpl extends AoTDStableStructureImpl {
     @Override
     public boolean isAvailableToBuild(StarSystemAPI system, FactionAPI faction) {
         if (faction == null || !AoTDMainResearchManager.getInstance()
-                .isAvailableForFaction("new_technology_2", faction)) return false;
+                .isAvailableForFaction("aotd_aic", faction)) return false;
         if (system == null || faction == null || !faction.isPlayerFaction()) return false;
         SectorEntityToken existing = findExistingStation();
         return existing == null || existing == currentlyAssignedToken;
