@@ -12,6 +12,8 @@ import data.kaysaar.aotd.vok.campaign.econ.conditions.ResearchedUpkeepModifier;
 import data.kaysaar.aotd.vok.scripts.research.AoTDMainResearchManager;
 
 public class TechModifiersApplier implements PlayerColonizationListener, EconomyTickListener {
+    private String colonizedMarketId;
+
     public static void applyResourceConditionToAllMarkets() {
         for (MarketAPI m : Global.getSector().getEconomy().getMarketsCopy()) {
             if(!m.isInEconomy())continue;
@@ -28,6 +30,8 @@ public class TechModifiersApplier implements PlayerColonizationListener, Economy
     @Override
     public void reportPlayerColonizedPlanet(PlanetAPI planetAPI) {
         MarketAPI m = planetAPI.getMarket();
+        colonizedMarketId = m.getId();
+        AoTDMainResearchManager.getInstance().logPlayerResearch("colony founded market=" + m.getId() + " faction=" + m.getFactionId());
         if (AoTDMainResearchManager.getInstance().isAvailableForThisMarket(AoTDTechIds.DOMAIN_TYPE_MODEL_STANDARDIZATION, m)) {
             ResearchedUpkeepModifier.applyRessourceCond(m);
         }
@@ -46,6 +50,10 @@ public class TechModifiersApplier implements PlayerColonizationListener, Economy
     @Override
     public void reportEconomyTick(int i) {
         applyResourceConditionToAllMarkets();
+        if (colonizedMarketId != null) {
+            AoTDMainResearchManager.getInstance().logPlayerResearch("first economy tick after colony market=" + colonizedMarketId);
+            colonizedMarketId = null;
+        }
     }
 
     @Override

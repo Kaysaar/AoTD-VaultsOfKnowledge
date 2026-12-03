@@ -1,7 +1,10 @@
 package data.kaysaar.aotd.vok.scripts.research.models;
 
+import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.util.Pair;
 import data.kaysaar.aotd.vok.plugins.AoDUtilis;
+import data.kaysaar.aotd.vok.scripts.research.AoTDFactionResearchManager;
+import data.kaysaar.aotd.vok.scripts.research.AoTDMainResearchManager;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -84,6 +87,15 @@ public class ResearchOption {
     }
 
     public void setResearched(boolean researched) {
+        if (isResearched != researched && Global.getSector() != null) {
+            AoTDMainResearchManager manager = AoTDMainResearchManager.loadData();
+            AoTDFactionResearchManager player = manager == null ? null : manager.getManagerForPlayerFaction();
+            if (player != null && player.getResearchRepoOfFaction().contains(this)) {
+                StackWalker.StackFrame caller = StackWalker.getInstance().walk(frames -> frames.skip(1).findFirst().orElse(null));
+                Global.getLogger(ResearchOption.class).info("[VoK research] player tech=" + Id + " researched=" + isResearched
+                        + " -> " + researched + " paidBefore=" + havePaidForResearch + " caller=" + caller);
+            }
+        }
         isResearched = researched;
     }
 

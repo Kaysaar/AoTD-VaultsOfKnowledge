@@ -36,6 +36,7 @@ public class AoTDResearchNewPlugin implements CustomUIPanelPlugin, SoundUIManage
         //Researcher : 100
         //Title : 40
         // Spacers : 10
+        AoTDMainResearchManager.getInstance().logPlayerResearch("research panel created");
         float heightOfOthers = 192;
         component = new ResearchZoomPanel(width, height - heightOfOthers - 5, width * 3, height * 3, 1f,this);
          modButton = new TechTreeModButton(500, 40, "aotd_vok", this,true,null);

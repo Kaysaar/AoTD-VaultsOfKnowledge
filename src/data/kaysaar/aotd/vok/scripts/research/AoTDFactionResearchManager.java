@@ -24,6 +24,7 @@ import data.kaysaar.aotd.vok.misc.AoTDMisc;
 import data.kaysaar.aotd.vok.scripts.research.attitude.FactionResearchAttitudeData;
 import data.kaysaar.aotd.vok.scripts.research.models.ResearchOption;
 import data.kaysaar.aotd.vok.scripts.research.scientist.models.ScientistPerson;
+import data.kaysaar.aotd.vok.scripts.specialprojects.BlackSiteProjectManager;
 import org.apache.log4j.Logger;
 
 import java.util.*;
@@ -443,7 +444,9 @@ public class AoTDFactionResearchManager {
     }
 
     public int getAmountOfBlackSites() {
-
+        if(BlackSiteProjectManager.getInstance().canEngageInBlackSite()){
+            return getFacilities(AoTDIndustries.BLACK_SITE).size()+getFacilities("aotd_astral_collegium").size();
+        }
         return getFacilities(AoTDIndustries.BLACK_SITE).size();
     }
     public List<Industry> getFacilities(String facilityId) {

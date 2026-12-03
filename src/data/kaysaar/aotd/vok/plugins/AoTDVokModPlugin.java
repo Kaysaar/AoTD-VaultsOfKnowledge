@@ -5,6 +5,7 @@ import ashlib.data.plugins.events.AshlibBaseEventManager;
 import ashlib.data.plugins.misc.AshMisc;
 import com.fs.starfarer.api.BaseModPlugin;
 import com.fs.starfarer.api.Global;
+import data.kaysaar.aotd.vok.events.SophiaAndersonExpansionProposal;
 import data.kaysaar.aotd.vok.scripts.pcf.unique.MeetTheSpy;
 import data.kaysaar.aotd.vok.campaign.econ.stablestructures.CrystalCasinoGuestManager;
 import com.fs.starfarer.api.campaign.CustomCampaignEntityPlugin;
@@ -618,11 +619,14 @@ public class AoTDVokModPlugin extends BaseModPlugin implements MarketContextList
         aoTDDataInserter.insertSophia();
         setListenersIfNeeded();
         AshlibBaseEventManager.getInstance().addEvent(new AbyssalColonizationProposal());
+//        AshlibBaseEventManager.getInstance().addEvent(new SophiaAndersonExpansionProposal());
 //        for (Map.Entry<String, MagicAchievement> stringMagicAchievementEntry : MagicAchievementManager.getInstance().getAchievements().entrySet()) {
 //            stringMagicAchievementEntry.getValue().uncompleteAchievement(true);
 //        }
 //        Global.getSector().addTransientScript(new TestScript());
-        AoTDMainResearchManager.getInstance().updateResearchOptionsFromSpec();
+        AoTDMainResearchManager researchManager = AoTDMainResearchManager.getInstance();
+        researchManager.logPlayerResearch("before spec refresh newGame=" + newGame);
+        researchManager.updateResearchOptionsFromSpec();
         AoTDMainResearchManager.getInstance().updateManagerRepo();
         AoTDMainResearchManager.getInstance().setAttitudeDataForAllFactions();
         if (!Global.getSector().hasScript(AoTDFactionResearchProgressionScript.class)) {
@@ -717,13 +721,15 @@ public class AoTDVokModPlugin extends BaseModPlugin implements MarketContextList
 
         initalizeNecessarySPListeners();
         int highestTierUnlock = AoTDSettingsManager.getHighestTierEnabled();
-        for (ResearchOption option : AoTDMainResearchManager.getInstance().getManagerForPlayerFaction().getResearchRepoOfFaction()) {
+        researchManager.logPlayerResearch("before tier unlock");
+        for (ResearchOption option : researchManager.getManagerForPlayerFaction().getResearchRepoOfFaction()) {
             if (option.Tier.ordinal() <= highestTierUnlock) {
                 option.setResearched(true);
                 option.havePaidForResearch = true;
                 AoTDListenerUtilis.finishedResearch(option.getSpec().getId(), Global.getSector().getPlayerFaction());
             }
         }
+        researchManager.logPlayerResearch("after tier unlock");
         Global.getSector().addTransientScript(new AoTDFuelConsumptionScript());
         Global.getSettings().getCommoditySpec(Commodities.GAMMA_CORE).getTags().add("aotd_ai_core");
         Global.getSettings().getCommoditySpec(Commodities.BETA_CORE).getTags().add("aotd_ai_core");

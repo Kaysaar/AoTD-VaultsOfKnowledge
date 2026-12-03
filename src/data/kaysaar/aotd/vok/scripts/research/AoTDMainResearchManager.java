@@ -307,6 +307,35 @@ public class AoTDMainResearchManager {
         return false;
     }
 
+    public void logPlayerResearch(String event) {
+        AoTDFactionResearchManager player = getManagerForPlayerFaction();
+        if (player == null) {
+            logger.info("[VoK research] " + event + " player research manager missing");
+            return;
+        }
+        FactionAPI commission = Misc.getCommissionFaction();
+        AoTDFactionResearchManager commissionManager = getSpecificFactionManager(commission);
+        List<String> learned = new ArrayList<>();
+        List<String> paid = new ArrayList<>();
+        List<String> commissionOnly = new ArrayList<>();
+        for (ResearchOption option : player.getResearchRepoOfFaction()) {
+            if (option.isResearched()) {
+                learned.add(option.Id);
+            } else if (commissionManager != null && commissionManager.haveResearched(option.Id)) {
+                commissionOnly.add(option.Id);
+            }
+            if (option.havePaidForResearch) {
+                paid.add(option.Id);
+            }
+        }
+        logger.info("[VoK research] " + event + " campaign=" + Global.getSector().getSeedString()
+                + " timestamp=" + Global.getSector().getClock().getTimestamp()
+                + " playerMarkets=" + Misc.getPlayerMarkets(false).size()
+                + " learned=" + learned.size() + "/" + player.getResearchRepoOfFaction().size() + " " + learned
+                + " paid=" + paid + " commission=" + (commission == null ? "none" : commission.getId())
+                + " commissionOnly=" + commissionOnly);
+    }
+
     public boolean isResearchedForPlayer(String id) {
         FactionAPI factionCommingPlayer = Misc.getCommissionFaction();
 

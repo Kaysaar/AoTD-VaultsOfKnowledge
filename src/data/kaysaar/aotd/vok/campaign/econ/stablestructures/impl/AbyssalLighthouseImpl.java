@@ -28,6 +28,11 @@ public class AbyssalLighthouseImpl extends AoTDStableStructureImpl {
     }
 
     @Override
+    public boolean showWhenUnavailable(StarSystemAPI systemAPI, FactionAPI factionAttemptingToBuildIt) {
+        return false;
+    }
+
+    @Override
     public String getUnavailableReason(StarSystemAPI system, FactionAPI faction) {
         String reason = getBuildRestriction(system);
         return reason == null ? super.getUnavailableReason(system, faction) : reason;

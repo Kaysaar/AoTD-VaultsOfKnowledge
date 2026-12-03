@@ -4,11 +4,13 @@ import com.fs.starfarer.api.campaign.econ.MarketAPI;
 import com.fs.starfarer.api.impl.campaign.econ.impl.BaseIndustry;
 import com.fs.starfarer.api.ui.TooltipMakerAPI;
 import data.kaysaar.aotd.tot.grandwonders.GrandWonderAPI;
+import data.kaysaar.aotd.tot.grandwonders.GrandWonderTypeManager;
+import data.kaysaar.aotd.vok.campaign.econ.industry.BlackSite;
 
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 
-public class PerseanInstituteOfTech extends BaseIndustry implements GrandWonderAPI {
+public class PerseanInstituteOfTech extends BlackSite implements GrandWonderAPI {
     @Override
     public LinkedHashMap<String, Integer> getDemandCostForRestoration() {
         return new LinkedHashMap<>();
@@ -32,6 +34,15 @@ public class PerseanInstituteOfTech extends BaseIndustry implements GrandWonderA
     @Override
     public boolean isAvailableToBuild() {
         return false;
+//        if(!market.isPlayerOwned())return false;
+//        if (GrandWonderTypeManager.getSpec(getWonderTypeId()).canBuildAdditionalWonderOfType(this.getSpec().getId(), this.market)) {
+//            for (String s : getRequirementsToBuildWonder().keySet()) {
+//                if (!hasReqBeenMetOnMarket(s)) {
+//                    return false;
+//                }
+//            }
+//            return true;
+//        } else return false;
     }
 
     @Override

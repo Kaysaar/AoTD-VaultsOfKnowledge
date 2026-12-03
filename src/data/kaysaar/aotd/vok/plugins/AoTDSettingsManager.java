@@ -3,6 +3,8 @@ package data.kaysaar.aotd.vok.plugins;
 import com.fs.starfarer.api.Global;
 import lunalib.lunaSettings.LunaSettings;
 
+import java.util.LinkedHashMap;
+
 public class AoTDSettingsManager {
     public static final String AOTD_EXPEDITION_THRESHOLD = "aotd_expedition_threshold";
     public static final String AOTD_EXPEDITION_BEGIN = "aotd_expedition_begin";
@@ -18,40 +20,19 @@ public class AoTDSettingsManager {
 
     public static int getHighestTierEnabled() {
         int highestTierUnlock = 0;
-        if (Global.getSettings().getModManager().isModEnabled("lunalib")) {
-
-            if (Boolean.TRUE.equals(LunaSettings.getBoolean("aotd_vok", AOTD_TIER_1_UNLOCK))) {
-                highestTierUnlock = 1;
-            }
-            if (Boolean.TRUE.equals(LunaSettings.getBoolean("aotd_vok", AOTD_TIER_2_UNLOCK))) {
-                highestTierUnlock = 2;
-            }
-            if (Boolean.TRUE.equals(LunaSettings.getBoolean("aotd_vok", AOTD_TIER_3_UNLOCK))) {
-                highestTierUnlock = 3;
-            }
-            if (Boolean.TRUE.equals(LunaSettings.getBoolean("aotd_vok", AOTD_TIER_4_UNLOCK))) {
-                highestTierUnlock = 4;
-            }
-            if (Boolean.TRUE.equals(LunaSettings.getBoolean("aotd_vok", AOTD_TIER_5_UNLOCK))) {
-                highestTierUnlock = 5;
-            }
-        } else {
-            if (Boolean.TRUE.equals(Global.getSettings().getBoolean( AOTD_TIER_1_UNLOCK))) {
-                highestTierUnlock = 1;
-            }
-            if (Boolean.TRUE.equals(Global.getSettings().getBoolean( AOTD_TIER_2_UNLOCK))) {
-                highestTierUnlock = 2;
-            }
-            if (Boolean.TRUE.equals(Global.getSettings().getBoolean( AOTD_TIER_3_UNLOCK))) {
-                highestTierUnlock = 3;
-            }
-            if (Boolean.TRUE.equals(Global.getSettings().getBoolean( AOTD_TIER_4_UNLOCK))) {
-                highestTierUnlock = 4;
-            }
-            if (Boolean.TRUE.equals(Global.getSettings().getBoolean( AOTD_TIER_5_UNLOCK))) {
-                highestTierUnlock = 5;
+        boolean useLuna = Global.getSettings().getModManager().isModEnabled("lunalib");
+        String[] keys = {AOTD_TIER_1_UNLOCK, AOTD_TIER_2_UNLOCK, AOTD_TIER_3_UNLOCK, AOTD_TIER_4_UNLOCK, AOTD_TIER_5_UNLOCK};
+        LinkedHashMap<String, Boolean> values = new LinkedHashMap<>();
+        for (int i = 0; i < keys.length; i++) {
+            String key = keys[i];
+            Boolean enabled = useLuna ? LunaSettings.getBoolean("aotd_vok", key) : Boolean.valueOf(Global.getSettings().getBoolean(key));
+            values.put(key, enabled);
+            if (Boolean.TRUE.equals(enabled)) {
+                highestTierUnlock = i + 1;
             }
         }
+        Global.getLogger(AoTDSettingsManager.class).info("[VoK research] tier settings source=" + (useLuna ? "LunaLib" : "settings.json")
+                + " values=" + values + " highestTier=" + highestTierUnlock);
         return highestTierUnlock;
     }
     public static int getIntValue(String key){
