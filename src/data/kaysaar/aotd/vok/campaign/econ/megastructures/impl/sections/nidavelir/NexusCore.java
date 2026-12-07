@@ -95,7 +95,7 @@ public class NexusCore extends BaseNidavelirSection {
         Misc.fadeAndExpire(token);
         nid.setVisual(null);
         getMegastructureTiedTo().getTiedMarket().removeCondition("aotd_crashed_ring_segmnets");
-        NidavelirShipyardVisual visual = (NidavelirShipyardVisual) nid.getEntityTiedTo().getStarSystem().addCustomEntity(null, "Nid", "nid_shipyards", null).getCustomPlugin();
+        NidavelirShipyardVisual visual = (NidavelirShipyardVisual) nid.getEntityTiedTo().getStarSystem().addCustomEntity(null, null, "nid_shipyards", null).getCustomPlugin();
         visual.trueInit("aotd_nidavelir", "aotd_nidavelir_shadow", (PlanetAPI) nid.getEntityTiedTo());
         visual.waitingTime = 0.8f;
         getMegastructureTiedTo().getTiedMarket().getPrimaryEntity().setInteractionImage("illustrations","nidavelir");

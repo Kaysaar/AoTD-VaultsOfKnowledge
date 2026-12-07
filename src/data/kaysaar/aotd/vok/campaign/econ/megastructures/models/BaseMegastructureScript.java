@@ -11,6 +11,7 @@ import com.fs.starfarer.api.ui.ButtonAPI;
 import com.fs.starfarer.api.ui.CutStyle;
 import com.fs.starfarer.api.ui.TooltipMakerAPI;
 import com.fs.starfarer.api.util.Misc;
+import data.kaysaar.aotd.vok.Ids.AoTDMemFlags;
 import data.kaysaar.aotd.vok.campaign.econ.megastructures.MegastructureSpec;
 import data.kaysaar.aotd.vok.campaign.econ.megastructures.MegastructureSpecManager;
 import data.kaysaar.aotd.vok.timeline.templates.MegastructureClaimEvent;
@@ -254,8 +255,10 @@ public class BaseMegastructureScript {
                     wasClaimed = true;
                     if (Global.getSettings().getModManager().isModEnabled("aotd_sop")&&!getSpec().hasTag("ignore_timeline")&&tiedMarket.getFaction().isPlayerFaction()) {
                         MegastructureClaimEvent event =new MegastructureClaimEvent(this.getSpec().getMegastructureID(), getName(), getCurrentImage());
-                        event.createIntelEntryForUnlocking();
-                        AoTDFactionManager.getInstance().addEventToTimeline(event);
+                        if (!Global.getSector().getMemoryWithoutUpdate().getBoolean(AoTDMemFlags.MEGASTRUCTURE_FLAG_DISCOVERY + "_" + event.getID())) {
+                            event.createIntelEntryForUnlocking();
+                            AoTDFactionManager.getInstance().addEventToTimeline(event);
+                        }
                     }
                 }
             }
@@ -272,8 +275,10 @@ public class BaseMegastructureScript {
                 wasFullyRestored = true;
                 if (Global.getSettings().getModManager().isModEnabled("aotd_sop")&&!getSpec().hasTag("ignore_timeline")&&tiedMarket.getFaction().isPlayerFaction()) {
                     MegastructureRestoredEvent event =new MegastructureRestoredEvent(this.getSpec().getMegastructureID(), getName(), getCurrentImage());
-                    event.createIntelEntryForUnlocking();
-                    AoTDFactionManager.getInstance().addEventToTimeline(event);
+                    if (!Global.getSector().getMemoryWithoutUpdate().getBoolean(AoTDMemFlags.MEGASTRUCTURE_FLAG_RESTORE + "_" + event.getID())) {
+                        event.createIntelEntryForUnlocking();
+                        AoTDFactionManager.getInstance().addEventToTimeline(event);
+                    }
                 }
             }
         }

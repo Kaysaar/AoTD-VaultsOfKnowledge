@@ -30,6 +30,8 @@ public class VoidSignalDialog extends MinigameDialog {
     private static final float DISH_PIVOT = 0.175f, DISH_TIP = 0.86f;
     private static final float AIM_STEP_TIME = 0.09f;
     private static final Color TILE_COLOR = new Color(32, 56, 71);
+    private static final Color WEAK_SIGNAL = new Color(139, 0, 0);
+    private static final Color[] CLOSE_SIGNAL_COLORS = {Color.CYAN, new Color(128, 255, 0), Color.YELLOW, new Color(255, 128, 0)};
     private final VoidSignal signal;
     private final Consumer<Boolean> onClose;
     private final float[] displayedColumns, displayedRows;
@@ -197,7 +199,7 @@ public class VoidSignalDialog extends MinigameDialog {
         int count = signal.getAntennaCount();
         boolean complete = aligned == count;
         readout.setText(complete ? "Signal triangulated" : "Antennas aligned " + aligned + "/" + count);
-        readout.setColor(complete ? Misc.getPositiveHighlightColor() : Misc.getTextColor());
+        readout.setColor(complete ? Color.CYAN : Misc.getTextColor());
         if (confirmButton != null && confirmButton.isEnabled() != complete) confirmButton.setEnabled(complete);
     }
 
@@ -286,8 +288,9 @@ public class VoidSignalDialog extends MinigameDialog {
         GL11.glDisable(GL11.GL_TEXTURE_2D);
         GL11.glEnable(GL11.GL_BLEND);
 
-        Color beamColor = Misc.interpolateColor(Misc.getNegativeHighlightColor(),
-                Misc.getPositiveHighlightColor(), signal.getSignalProximity(antenna, column, row));
+        int steps = signal.getStepsToTarget(antenna);
+        Color beamColor = steps < CLOSE_SIGNAL_COLORS.length ? CLOSE_SIGNAL_COLORS[steps]
+                : Misc.interpolateColor(WEAK_SIGNAL, Color.RED, signal.getSignalProximity(antenna, column, row));
         float beamAlpha = alphaMult * (active || signal.isAligned(antenna) ? 1f : 0.65f);
         renderBeam(x + upX * tipOffset, pivotY + upY * tipOffset, endX, endY,
                 active ? 0.95f : 0.6f, beamColor, beamAlpha);

@@ -81,7 +81,15 @@ public class NidavelirMegastructure extends BaseMegastructureScript {
     @Override
     public void trueInit(String specId, SectorEntityToken entityTiedTo, MarketAPI tiedMarket) {
         super.trueInit(specId, entityTiedTo,tiedMarket);
-        visual = (NidavelirShipyardVisual) entityTiedTo.getStarSystem().addCustomEntity(null, "Nid", "nid_shipyards_damaged", null).getCustomPlugin();
+        for (SectorEntityToken entity : entityTiedTo.getStarSystem().getCustomEntities()) {
+            if (entity.getOrbitFocus() == entityTiedTo && !entity.isExpired() && "nid_shipyards_damaged".equals(entity.getCustomEntityType())
+                    && entity.getCustomPlugin() instanceof NidavelirShipyardVisual shipyard) {
+                visual = shipyard;
+                break;
+            }
+        }
+        if (visual == null) visual = (NidavelirShipyardVisual) entityTiedTo.getStarSystem().addCustomEntity(null, null, "nid_shipyards_damaged", null).getCustomPlugin();
+        entityTiedTo.setInteractionImage("illustrations","nidavelir_destroyed");
         visual.getEntity().setLocation(0,30000);
         visual.getEntity().setFaction(Factions.PLAYER);
         visual.trueInit("aotd_nidavelir_destroyed", null, (PlanetAPI) entityTiedTo);

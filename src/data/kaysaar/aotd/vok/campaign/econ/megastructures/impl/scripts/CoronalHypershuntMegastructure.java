@@ -15,14 +15,19 @@ import java.awt.*;
 
 public class CoronalHypershuntMegastructure extends BaseMegastructureScript {
     public static boolean isWithinRangeOfAtLeastOneHypershunt(SectorEntityToken target){
-        for (MarketAPI playerMarket : Misc.getPlayerMarkets(true)) {
+        return isWithinRangeOfAtLeastOneHypershunt(target, Misc.getPlayerMarkets(true));
+    }
+
+    public static boolean isWithinRangeOfAtLeastOneHypershunt(SectorEntityToken target, Iterable<MarketAPI> markets) {
+        for (MarketAPI playerMarket : markets) {
             if(playerMarket.hasCondition("aotd_coronal_market_cond")){
                 CoronalHypershuntMegastructure megastructure = (CoronalHypershuntMegastructure) BaseMegastructureScript.getInstanceOfScriptFromEntityIfPresent(playerMarket.getPrimaryEntity(),"coronal_hypershunt");
+                if (megastructure == null || !megastructure.getSectionById("coronal_collector").isRestored) continue;
                 WormholeGenerator generator = megastructure.getSectionById("coronal_wormhole",WormholeGenerator.class);
                 float rangeMax = generator.getCalculatedRange();
                 float currRange = Misc.getDistanceLY(megastructure.getEntityTiedTo(),target);
                 if(currRange<=rangeMax){
-                    return megastructure.getSectionById("coronal_collector").isRestored;
+                    return true;
                 }
             }
         }

@@ -445,7 +445,7 @@ public class AoTDFactionResearchManager {
 
     public int getAmountOfBlackSites() {
         if(BlackSiteProjectManager.getInstance().canEngageInBlackSite()){
-            return getFacilities(AoTDIndustries.BLACK_SITE).size()+getFacilities("aotd_astral_collegium").size();
+            return getFacilities(AoTDIndustries.BLACK_SITE).size()+getFacilities("aotd_persean_university").size();
         }
         return getFacilities(AoTDIndustries.BLACK_SITE).size();
     }

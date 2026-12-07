@@ -121,6 +121,7 @@ public class AoTDMainResearchManager {
         researchOptionSpec.clear();
         researchOptionSpec = getSpecsFromFiles();
         for (AoTDFactionResearchManager factionResearchManager : factionResearchManagers) {
+            migrateGnajidResearch(factionResearchManager);
             for (ResearchOption option : factionResearchManager.getResearchRepoOfFaction()) {
                 ResearchOptionSpec spec = getSpecForSpecificResearch(option.Id);
                 if (spec != null) {
@@ -140,6 +141,37 @@ public class AoTDMainResearchManager {
         }
 
 
+    }
+
+    private void migrateGnajidResearch(AoTDFactionResearchManager manager) {
+        ResearchOptionSpec spec = researchOptionSpec.get("aotd_aic");
+        ResearchOption legacy = manager.getResearchOptionFromRepo("new_technology_2");
+        if (spec == null || legacy == null || !"aotd_vok".equals(legacy.modID)
+                || legacy.Rewards.get("aotd_gnajid_station") != ResearchRewardType.STABLESTRUCTURES) return;
+
+        ResearchOption current = manager.getResearchOptionFromRepo(spec.getId());
+        if (current == null) {
+            current = legacy;
+            current.Id = spec.getId();
+        } else {
+            current.isResearched |= legacy.isResearched;
+            current.havePaidForResearch |= legacy.havePaidForResearch;
+            current.daysSpentOnResearching = Math.max(current.daysSpentOnResearching, legacy.daysSpentOnResearching);
+            manager.getResearchRepoOfFaction().remove(legacy);
+        }
+
+        boolean active = "new_technology_2".equals(manager.currentFocusId) || spec.getId().equals(manager.currentFocusId);
+        if (active) manager.setCurrentFocus(current.isResearched ? null : spec.getId());
+        if (manager.queueManager == null) return;
+        boolean skipQueued = current.isResearched || active;
+        ListIterator<ResearchOption> queue = manager.queueManager.getQueuedResearchOptions().listIterator();
+        while (queue.hasNext()) {
+            ResearchOption queued = queue.next();
+            if (queued != legacy && queued != current) continue;
+            if (skipQueued) queue.remove();
+            else queue.set(current);
+            skipQueued = true;
+        }
     }
 
     public ResearchOptionSpec getSpecForSpecificResearch(String id) {

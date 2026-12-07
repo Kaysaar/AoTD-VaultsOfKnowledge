@@ -4,6 +4,7 @@ import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.ui.Alignment;
 import com.fs.starfarer.api.ui.TooltipMakerAPI;
 import data.kaysaar.aotd.vok.scripts.specialprojects.BlackSiteProjectManager;
+import data.kaysaar.aotd.vok.scripts.specialprojects.SpecialProjectSpecManager;
 import data.scripts.models.BaseFactionTimelineEvent;
 import data.scripts.models.TimelineEventType;
 
@@ -17,7 +18,7 @@ public class SpecialProjectCompletionEvent extends BaseFactionTimelineEvent {
 
     @Override
     public String getTitleOfEvent() {
-        return BlackSiteProjectManager.getInstance().getProject(projectID).getProjectSpec().getName();
+        return SpecialProjectSpecManager.getSpec(projectID).getName();
     }
 
     @Override
@@ -32,12 +33,12 @@ public class SpecialProjectCompletionEvent extends BaseFactionTimelineEvent {
 
     @Override
     public void createSmallNoteForEvent(TooltipMakerAPI tooltip) {
-        tooltip.addPara("%s was completed",0f, Color.ORANGE, BlackSiteProjectManager.getInstance().getProject(projectID).getProjectSpec().getName()).setAlignment(Alignment.MID);
+        tooltip.addPara("%s was completed",0f, Color.ORANGE, SpecialProjectSpecManager.getSpec(projectID).getName()).setAlignment(Alignment.MID);
     }
 
     @Override
     public void createDetailedTooltipOnHover(TooltipMakerAPI tooltip) {
-        tooltip.addPara("%s was completed, marking it a significant milestone.",5f, Color.ORANGE, BlackSiteProjectManager.getInstance().getProject(projectID).getProjectSpec().getName());
+        tooltip.addPara("%s was completed, marking it a significant milestone.",5f, Color.ORANGE, SpecialProjectSpecManager.getSpec(projectID).getName());
 
     }
 

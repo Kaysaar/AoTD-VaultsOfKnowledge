@@ -69,12 +69,17 @@ public class CrystalCasinoImpl extends AoTDStableStructureImpl {
         return faction != null && hasAnotherStructure(CASINO_ID, faction);
     }
 
+    private boolean isHostFull(MarketAPI market) {
+        return market != null && !Global.getSettings().getModManager().isModEnabled("GrandColonies")
+                && market.getIndustries().size() >= 12;
+    }
+
     public boolean canBuildOnPlanet(PlanetAPI planet) {
         if (planet == null || planet.isStar() || planet.isExpired() || planet.getStarSystem() == null) return false;
         MarketAPI market = planet.getMarket();
         if (market == null || !market.isInEconomy() || !market.hasCondition(Conditions.HABITABLE)
                 || market.getFaction() == null || !market.getFaction().isPlayerFaction()) return false;
-        return !hasAnotherCasino(market.getFaction());
+        return !isHostFull(market) && !hasAnotherCasino(market.getFaction());
     }
 
     @Override
@@ -177,6 +182,20 @@ public class CrystalCasinoImpl extends AoTDStableStructureImpl {
         if (market == null) return null;
         Industry industry = market.getIndustry(PLANETARY_INDUSTRY_ID);
         return industry instanceof CrystalCasinoPlanetaryIndustry ? (CrystalCasinoPlanetaryIndustry) industry : null;
+    }
+
+    @Override
+    public void finishBuildingOrUpgrading() {
+        if (isHostFull(getTargetMarket())) return;
+        super.finishBuildingOrUpgrading();
+    }
+
+    @Override
+    public String getBuildOrUpgradeProgressText() {
+        if (isBuilding() && buildProgress >= buildTime && isHostFull(getTargetMarket())) {
+            return "Waiting for a free building slot";
+        }
+        return super.getBuildOrUpgradeProgressText();
     }
 
     @Override

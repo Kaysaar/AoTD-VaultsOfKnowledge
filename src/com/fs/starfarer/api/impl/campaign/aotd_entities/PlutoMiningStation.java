@@ -6,6 +6,7 @@ import com.fs.starfarer.api.campaign.SectorEntityToken;
 import com.fs.starfarer.api.combat.ViewportAPI;
 import com.fs.starfarer.api.graphics.SpriteAPI;
 import com.fs.starfarer.api.impl.campaign.BaseCustomEntityPlugin;
+import com.fs.starfarer.api.ui.TooltipMakerAPI;
 import com.fs.starfarer.api.util.Misc;
 
 import data.kaysaar.aotd.vok.campaign.econ.megastructures.impl.scripts.PlutoMegastructure;
@@ -134,6 +135,16 @@ public class PlutoMiningStation extends BaseCustomEntityPlugin {
 
     private void setState(State state) {
         getStateMachine().setState(state);
+    }
+
+    @Override
+    public boolean hasCustomMapTooltip() {
+        return true;
+    }
+
+    @Override
+    public void createMapTooltip(TooltipMakerAPI tooltip, boolean expanded) {
+        tooltip.addPara(entity.getCustomEntitySpec().getDefaultName(), Misc.getTooltipTitleAndLightHighlightColor(), 2f);
     }
 
     public boolean isClaimed() {

@@ -3,6 +3,7 @@ package com.fs.starfarer.api.impl.campaign.rulecmd;
 import com.fs.starfarer.api.EveryFrameScript;
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.InteractionDialogAPI;
+import com.fs.starfarer.api.campaign.PlanetAPI;
 import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.campaign.SectorEntityToken;
 import com.fs.starfarer.api.campaign.econ.Industry;
@@ -29,23 +30,9 @@ public class AoTDHypershuntColonization extends BaseCommandPlugin{
         if(dialog==null)return false;
         String arg = params.get(0).getString(memoryMap);
         MarketAPI m = createCoronalColony(Global.getSector(),Factions.PLAYER,dialog.getInteractionTarget(),arg);
-        m.removeSubmarket(Submarkets.SUBMARKET_OPEN);
-        m.removeSubmarket(Submarkets.SUBMARKET_BLACK);
-        m.setFactionId(Factions.PLAYER);
-        dialog.getInteractionTarget().removeTag("salvageable");
-        dialog.getInteractionTarget().addTag("station");
+        configurePlayerColony(m);
         Global.getSector().getPlayerFleet().getCargo().removeCommodity(Commodities.CREW,100);
         Global.getSector().getPlayerFleet().getCargo().removeCommodity(Commodities.HEAVY_MACHINERY,1500);
-        dialog.getInteractionTarget().setFaction(Factions.PLAYER);
-        SectorEntityToken e = m.getPrimaryEntity();
-        e.setFaction(Factions.PLAYER);
-        m.addSubmarket(Submarkets.LOCAL_RESOURCES);
-        m.setPlayerOwned(true);
-        m.addTag(Tags.MARKET_NO_INDUSTRIES_ALLOWED);
-        m.setAdmin(Global.getSector().getPlayerPerson());
-        m.addCondition(BaseColonyDevelopment.condIdApplier);
-        ColonyDevelopmentCondition cond = (ColonyDevelopmentCondition) m.getCondition(BaseColonyDevelopment.condIdApplier).getPlugin();
-        cond.setIdOfDevelopment("hypershunt");
         if(!Misc.isPlayerFactionSetUp())Global.getSector().addScript(new EveryFrameScript() {
             @Override
             public boolean isDone() {
@@ -66,7 +53,24 @@ public class AoTDHypershuntColonization extends BaseCommandPlugin{
         dialog.dismiss();
        return true;
     }
-    public  MarketAPI createCoronalColony(SectorAPI sector, String factionId, final SectorEntityToken entity,String command) {
+    public void configurePlayerColony(MarketAPI m) {
+        m.removeSubmarket(Submarkets.SUBMARKET_OPEN);
+        m.removeSubmarket(Submarkets.SUBMARKET_BLACK);
+        m.setFactionId(Factions.PLAYER);
+        m.getPrimaryEntity().removeTag("salvageable");
+        m.getPrimaryEntity().addTag("station");
+        SectorEntityToken e = m.getPrimaryEntity();
+        e.setFaction(Factions.PLAYER);
+        m.addSubmarket(Submarkets.LOCAL_RESOURCES);
+        m.setPlayerOwned(true);
+        m.addTag(Tags.MARKET_NO_INDUSTRIES_ALLOWED);
+        m.setAdmin(Global.getSector().getPlayerPerson());
+        m.addCondition(BaseColonyDevelopment.condIdApplier);
+        ColonyDevelopmentCondition cond = (ColonyDevelopmentCondition) m.getCondition(BaseColonyDevelopment.condIdApplier).getPlugin();
+        cond.setIdOfDevelopment("hypershunt");
+    }
+
+    public MarketAPI createCoronalColony(SectorAPI sector, String factionId, final SectorEntityToken entity,String command) {
         MarketAPI market;
         if(factionId == null)factionId = Factions.INDEPENDENT;
         entity.getMemoryWithoutUpdate().unset("$abandoned");
@@ -125,22 +129,25 @@ public class AoTDHypershuntColonization extends BaseCommandPlugin{
 
             @Override
             public void advance(float amount) {
+                var star = entity.getOrbitFocus() instanceof PlanetAPI planet && planet.isStar() ? planet : entity.getStarSystem().getStar();
+                var corona = Misc.getCoronaFor(star);
+                if (corona == null || Global.getSector().getPlayerFleet() == null) return;
                 if(Misc.getDistance(Global.getSector().getPlayerFleet().getLocation(),entity.getLocation())<=entity.getRadius()*6.5F){
-                    if(Misc.getCoronaFor(entity.getStarSystem().getStar()).getFlareManager()!=null){
-                        if(Misc.getCoronaFor(entity.getStarSystem().getStar()).getFlareManager().getActiveFlare()!=null){
-                            Misc.getCoronaFor(entity.getStarSystem().getStar()).getFlareManager().getActiveFlare().arc=1;
-                            Misc.getCoronaFor(entity.getStarSystem().getStar()).getFlareManager().getActiveFlare().extraLengthFlat=0;
-                            Misc.getCoronaFor(entity.getStarSystem().getStar()).getFlareManager().getActiveFlare().extraLengthMult=0;
-                            Misc.getCoronaFor(entity.getStarSystem().getStar()).getFlareManager().getActiveFlare().direction =1;
-                            Misc.getCoronaFor(entity.getStarSystem().getStar()).getFlareManager().getActiveFlare().direction =1;
-                            Misc.getCoronaFor(entity.getStarSystem().getStar()).setTerrainName("");
+                    if(corona.getFlareManager()!=null){
+                        if(corona.getFlareManager().getActiveFlare()!=null){
+                            corona.getFlareManager().getActiveFlare().arc=1;
+                            corona.getFlareManager().getActiveFlare().extraLengthFlat=0;
+                            corona.getFlareManager().getActiveFlare().extraLengthMult=0;
+                            corona.getFlareManager().getActiveFlare().direction =1;
+                            corona.getFlareManager().getActiveFlare().direction =1;
+                            corona.setTerrainName("");
                         }
 
                     }
 
                 }
                 else{
-                    Misc.getCoronaFor(entity.getStarSystem().getStar()).setTerrainName("Corona");
+                    corona.setTerrainName("Corona");
                 }
 
             }

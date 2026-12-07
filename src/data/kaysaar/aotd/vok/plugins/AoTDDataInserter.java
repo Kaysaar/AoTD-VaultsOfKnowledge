@@ -299,17 +299,19 @@ public class AoTDDataInserter {
         List<String> types = Arrays.asList(criteria);
         for (StarSystemAPI system : getMegastructureSystems(availableSystems)) {
             for (PlanetAPI planet : system.getPlanets()) {
-                if (planet.isStar() || planet.isMoon() || planet.isGasGiant() || planet.getRadius() <= 40f) continue;
+                if (!canHostMegastructure(planet) || !planet.getMarket().isPlanetConditionMarketOnly()) continue;
                 if (!types.isEmpty() && !types.contains(planet.getTypeId())) continue;
-                MarketAPI market = planet.getMarket();
-                if (market == null || !market.isPlanetConditionMarketOnly()) continue;
-                if (planet.hasTag(Tags.NOT_RANDOM_MISSION_TARGET) || planet.hasTag(Tags.MISSION_ITEM)) continue;
-                MemoryAPI memory = planet.getMemoryWithoutUpdate();
-                if (memory.getBoolean("$aotd_mega_already") || memory.contains("$IndEvo_ArtilleryStation")) continue;
                 return planet;
             }
         }
         return null;
+    }
+
+    public static boolean canHostMegastructure(PlanetAPI planet) {
+        if (planet.isStar() || planet.isMoon() || planet.isGasGiant() || planet.getRadius() <= 40f || planet.getMarket() == null) return false;
+        if (planet.hasTag(Tags.NOT_RANDOM_MISSION_TARGET) || planet.hasTag(Tags.MISSION_ITEM)) return false;
+        MemoryAPI memory = planet.getMemoryWithoutUpdate();
+        return !memory.getBoolean("$aotd_mega_already") && !memory.contains("$IndEvo_ArtilleryStation");
     }
 
     private List<StarSystemAPI> getMegastructureSystems(List<StarSystemAPI> availableSystems) {

@@ -4,10 +4,10 @@ aotd_gnajid_station,1300000,150,"aotd_spaceframe_modules:4000,domain_heavy_machi
 aotd_crystal_casino,900000,120,"aotd_spaceframe_modules:3500,domain_heavy_machinery:150,refined_metal:900",,data.kaysaar.aotd.vok.campaign.econ.stablestructures.impl.CrystalCasinoImpl,202
 aotd_hyperspace_scanner,850000,90,"aotd_spaceframe_modules:1800,domain_heavy_machinery:300,purified_rare_metal:120",,data.kaysaar.aotd.vok.campaign.econ.stablestructures.impl.HyperspaceScannerImpl,203
 aotd_abyssal_lighthouse,1700000,150,"aotd_spaceframe_modules:3500,domain_heavy_machinery:450,refined_metal:1950,advanced_components:450,purified_rare_metal:300,aotd_tenebrium:20",,data.kaysaar.aotd.vok.campaign.econ.stablestructures.impl.AbyssalLighthouseImpl,204
-coronal_tap,0,0,,,data.kaysaar.aotd.vok.campaign.econ.stablestructures.impl.view.CoronalHypershuntSystemStructureView,190
-aotd_pluto_station,0,0,,,data.kaysaar.aotd.vok.campaign.econ.stablestructures.impl.view.PlutoSystemStructureView,191
-nid_shipyards,0,0,,,data.kaysaar.aotd.vok.campaign.econ.stablestructures.impl.view.NidavelirSystemStructureView,192
-nid_shipyards_damaged,0,0,,,data.kaysaar.aotd.vok.campaign.econ.stablestructures.impl.view.NidavelirSystemStructureView,193
+coronal_tap,32000000,0,"domain_heavy_machinery:12000,refined_metal:150000,purified_rare_metal:120000,heavy_machinery:90000,metals:1200000,rare_metals:300000,aotd_spaceframe_modules:40000",,data.kaysaar.aotd.vok.campaign.econ.stablestructures.impl.view.CoronalHypershuntSystemStructureView,190
+aotd_pluto_station,45000000,0,"refined_metal:295000,purified_rare_metal:45000,heavy_machinery:55000,domain_heavy_machinery:23000,advanced_components:15000,aotd_spaceframe_modules:45000",,data.kaysaar.aotd.vok.campaign.econ.stablestructures.impl.view.PlutoSystemStructureView,191
+nid_shipyards,100000000,0,"metals:4500000,rare_metals:400000,domain_heavy_machinery:196000,heavy_machinery:200000,advanced_components:335000,refined_metal:600000,purified_rare_metal:450000,aotd_spaceframe_modules:100000",,data.kaysaar.aotd.vok.campaign.econ.stablestructures.impl.view.NidavelirSystemStructureView,192
+nid_shipyards_damaged,100000000,0,"metals:4500000,rare_metals:400000,domain_heavy_machinery:196000,heavy_machinery:200000,advanced_components:335000,refined_metal:600000,purified_rare_metal:450000,aotd_spaceframe_modules:100000",,data.kaysaar.aotd.vok.campaign.econ.stablestructures.impl.view.NidavelirSystemStructureView,193
 bifrost_gate,2100000,90,"domain_heavy_machinery:600,refined_metal:2100,purified_rare_metal:900",,data.kaysaar.aotd.vok.campaign.econ.megastructures.impl.scripts.BifrostSystemStructure,250
 ,,,,,,
 ,,,,,,

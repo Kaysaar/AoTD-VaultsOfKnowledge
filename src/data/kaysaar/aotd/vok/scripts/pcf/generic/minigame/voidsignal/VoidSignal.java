@@ -97,6 +97,10 @@ public class VoidSignal {
         return 1f - (float) (targets[antenna].distance(column, row) / maxDistances[antenna]);
     }
 
+    public int getStepsToTarget(int antenna) {
+        return Math.abs(aim[antenna].x - targets[antenna].x) + Math.abs(aim[antenna].y - targets[antenna].y);
+    }
+
     public boolean isAligned(int antenna) {
         return aim[antenna].equals(targets[antenna]);
     }

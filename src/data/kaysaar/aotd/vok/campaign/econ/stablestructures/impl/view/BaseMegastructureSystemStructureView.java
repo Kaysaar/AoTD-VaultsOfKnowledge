@@ -2,17 +2,24 @@ package data.kaysaar.aotd.vok.campaign.econ.stablestructures.impl.view;
 
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.FactionAPI;
+import com.fs.starfarer.api.campaign.PlanetAPI;
 import com.fs.starfarer.api.campaign.SectorEntityToken;
 import com.fs.starfarer.api.campaign.StarSystemAPI;
-import com.fs.starfarer.api.impl.campaign.ids.Tags;
 import com.fs.starfarer.api.ui.Alignment;
 import com.fs.starfarer.api.ui.TooltipMakerAPI;
 import com.fs.starfarer.api.util.Misc;
 import data.kaysaar.aotd.tot.ids.AoTDTags;
-import data.kaysaar.aotd.tot.stablestructures.AoTDStableStructureConstruction;
 import data.kaysaar.aotd.tot.stablestructures.AoTDStableStructureImpl;
 import data.kaysaar.aotd.vok.campaign.econ.megastructures.models.BaseMegastructureScript;
+import data.kaysaar.aotd.vok.campaign.econ.megastructures.MegastructureSpecManager;
 import data.kaysaar.aotd.vok.campaign.econ.megastructures.models.BaseMegastructureSection;
+
+import data.kaysaar.aotd.tot.misc.AoTDToolboxMisc;
+import data.kaysaar.aotd.tot.ui.starsystems.stuctures.map.ChooseOrbitForBuildingMap;
+import data.kaysaar.aotd.tot.ui.starsystems.stuctures.map.ChoosePlanetForBuildingMap;
+import data.kaysaar.aotd.tot.ui.starsystems.stuctures.map.StructureLocationPicker;
+import org.lwjgl.util.vector.Vector2f;
+import org.lazywizard.lazylib.MathUtils;
 
 import java.awt.Color;
 
@@ -35,7 +42,57 @@ public abstract class BaseMegastructureSystemStructureView extends AoTDStableStr
 
     @Override
     public boolean isAvailableToBuild(StarSystemAPI systemAPI, FactionAPI factionAttemptingToBuildIt) {
-        return false;
+        if (systemAPI == null || !systemAPI.hasTag(AoTDTags.AOTD_HOD_SYSTEM_PREVIEW)) return false;
+        if (systemAPI.getCustomEntities().stream().anyMatch(entity -> !entity.isExpired() && matchesEntity(entity.getCustomEntityType()))) return false;
+        String condition = getHostCondition();
+        if (condition != null && systemAPI.getPlanets().stream().anyMatch(planet -> planet.getMarket() != null && planet.getMarket().hasCondition(condition))) return false;
+        return systemAPI.getPlanets().stream().anyMatch(this::isValidFocus);
+    }
+
+    protected String getHostCondition() {
+        return getMegastructureId();
+    }
+
+    protected boolean matchesEntity(String type) {
+        return id.equals(type);
+    }
+
+    protected boolean isValidFocus(SectorEntityToken focus) {
+        return focus instanceof PlanetAPI planet && !planet.isStar() && planet.getMarket() != null;
+    }
+
+    protected String placementHint() {
+        return "Choose a planet or moon to host this megastructure.";
+    }
+
+    @Override
+    public boolean canPlaceAt(StarSystemAPI system, SectorEntityToken focus, Vector2f position) {
+        return isValidFocus(focus);
+    }
+
+    @Override
+    public StructureLocationPicker createLocationPicker(float width, float height, StarSystemAPI system) {
+        if (getHostCondition() != null) {
+            return new ChoosePlanetForBuildingMap(width, height, system, this::isValidFocus,
+                    planet -> MathUtils.getPointOnCircumference(planet.getLocation(), planet.getRadius() + 340f, planet.getCircularOrbitAngle()));
+        }
+        ChooseOrbitForBuildingMap picker = new ChooseOrbitForBuildingMap(width, height, system, id);
+        picker.getOrbitComponent().setClampPlanetOrbitRadius(false);
+        for (var component : picker.getMapZoom().getAllEntitiesComponents()) {
+            if (!isValidFocus(component.getToken())) component.getHooks().remove("orbit");
+        }
+        return picker;
+    }
+
+    @Override
+    public void initializeBuiltStructure(SectorEntityToken entity, SectorEntityToken focus) {
+        if (!isValidFocus(focus)) throw new IllegalArgumentException(placementHint());
+        super.initializeBuiltStructure(entity, focus);
+        String condition = getHostCondition();
+        if (condition == null) return;
+        var market = focus.getMarket();
+        focus.getMemoryWithoutUpdate().set("$aotd_mega_already", true);
+        if (!market.hasCondition(condition)) market.addCondition(condition);
     }
 
     @Override
@@ -60,13 +117,7 @@ public abstract class BaseMegastructureSystemStructureView extends AoTDStableStr
 
     @Override
     public int getSystemStructureCapacityBonus() {
-        // ToT already counts objective-tagged entities before a view is attached.
-        // Compensate only entities that become a system structure because of
-        // this visual wrapper, preserving the number of available build slots.
-        SectorEntityToken token = currentlyAssignedToken;
-        if (token == null || token.hasTag(AoTDTags.AOTD_OBJECTIVE) || token.hasTag(Tags.OBJECTIVE)
-                || AoTDStableStructureConstruction.SCAFFOLD.equals(token.getCustomEntityType())) return 0;
-        return 1;
+        return AoTDToolboxMisc.shouldIgnoreSystemStructure(currentlyAssignedToken) ? 0 : 1;
     }
 
     @Override
@@ -97,6 +148,12 @@ public abstract class BaseMegastructureSystemStructureView extends AoTDStableStr
     }
 
     @Override
+    public void createTooltipForEffectSection(TooltipMakerAPI tooltip, AoTDStableStructureTooltipMode mode) {
+        tooltip.addPara(placementHint(), 5f);
+        tooltip.addPara("Starts damaged. Only one can be placed in a system.", 5f);
+    }
+
+    @Override
     public void createTooltip(TooltipMakerAPI tooltip, AoTDStableStructureTooltipMode mode) {
         StarSystemAPI system = currentlyAssignedToken == null ? null : currentlyAssignedToken.getStarSystem();
         createTooltip(tooltip, mode, system, Global.getSector().getPlayerFaction());
@@ -108,6 +165,12 @@ public abstract class BaseMegastructureSystemStructureView extends AoTDStableStr
         BaseMegastructureScript script = getMegastructureScript();
         tooltip.addTitle(getName());
 
+        if (system != null && system.hasTag(AoTDTags.AOTD_HOD_SYSTEM_PREVIEW)) {
+            var spec = MegastructureSpecManager.getSpecForMegastructure(getMegastructureId());
+            if (spec != null) tooltip.addPara(spec.getDescription(), 10f);
+            createTooltipForEffectSection(tooltip, mode);
+            return;
+        }
         if (script == null) {
             tooltip.addPara("This entry represents an existing Domain-era megastructure and cannot be constructed or dismantled here.",
                     Misc.getGrayColor(), 5f);

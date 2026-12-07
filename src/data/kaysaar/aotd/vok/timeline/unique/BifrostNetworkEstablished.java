@@ -14,10 +14,14 @@ import data.scripts.models.TimelineEventType;
 
 public class BifrostNetworkEstablished extends MegastructureClaimEvent {
     public BifrostNetworkEstablished() {
-        super(
-                "aotd_bifrost", BifrostMegastructureManager.getInstance().getMegastructure().getName(), BifrostMegastructureManager.getInstance().getMegastructure().getCurrentImage()
+        this(
+                BifrostMegastructureManager.getInstance().getMegastructure().getName(), BifrostMegastructureManager.getInstance().getMegastructure().getCurrentImage()
         );
 
+    }
+
+    public BifrostNetworkEstablished(String name, String image) {
+        super("aotd_bifrost", name, image);
     }
 
     @Override
