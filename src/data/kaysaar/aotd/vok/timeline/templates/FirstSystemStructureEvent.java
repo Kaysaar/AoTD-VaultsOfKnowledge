@@ -10,6 +10,7 @@ import data.scripts.models.TimelineEventType;
 import java.awt.Color;
 
 public class FirstSystemStructureEvent extends BaseFactionTimelineEvent {
+    public static final String RECORD_BUILD_DATE = "aotd_record_build_date";
     private final String structureId;
 
     public FirstSystemStructureEvent(String structureId) {
@@ -23,7 +24,8 @@ public class FirstSystemStructureEvent extends BaseFactionTimelineEvent {
 
     @Override
     public boolean checkForCondition() {
-        for (SectorEntityToken entity : Global.getSector().getCustomEntitiesWithTag(structureId)) {
+        String tag = Global.getSettings().getCustomEntitySpec(structureId).getTags().contains(structureId) ? structureId : RECORD_BUILD_DATE;
+        for (SectorEntityToken entity : Global.getSector().getCustomEntitiesWithTag(tag)) {
             if (structureId.equals(entity.getCustomEntityType()) && !entity.isExpired()
                     && entity.getFaction() != null && entity.getFaction().isPlayerFaction()) {
                 return true;

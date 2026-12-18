@@ -13,6 +13,7 @@ import data.kaysaar.aotd.vok.Ids.AoTDIndustries;
 import data.kaysaar.aotd.vok.Ids.AoTDTechIds;
 import data.kaysaar.aotd.vok.misc.AoTDMisc;
 import data.kaysaar.aotd.vok.scripts.misc.AoTDCompoundUIInMarketScript;
+import data.kaysaar.aotd.vok.scripts.misc.AoTDCompoundShowcase;
 import data.kaysaar.aotd.vok.scripts.misc.AoTDCompoundUIScript;
 import data.kaysaar.aotd.vok.scripts.research.AoTDMainResearchManager;
 import data.kaysaar.aotd.vok.scripts.specialprojects.models.AoTDSpecialProject;
@@ -50,8 +51,10 @@ public class CompoundSpecialProject extends AoTDSpecialProject {
         addAbility("aotd_compound_toggle");
         SharedUnlockData.get().reportPlayerAwareOfCommodity("compound", true);
         Global.getSector().getPlayerFaction().getProduction().getGatheringPoint().getSubmarket(Submarkets.SUBMARKET_STORAGE).getCargo().addCommodity("compound",250);
-        Global.getSector().addTransientScript(new AoTDCompoundUIScript());
-        Global.getSector().addTransientScript(new AoTDCompoundUIInMarketScript());
+        if (!AoTDCompoundShowcase.showInAbilityTooltip()) {
+            Global.getSector().addTransientScript(new AoTDCompoundUIScript());
+            Global.getSector().addTransientScript(new AoTDCompoundUIInMarketScript());
+        }
         return null;
     }
 }

@@ -9,6 +9,7 @@ import com.fs.starfarer.api.impl.campaign.abilities.ToggleAbilityWithCost;
 import com.fs.starfarer.api.ui.LabelAPI;
 import com.fs.starfarer.api.ui.TooltipMakerAPI;
 import com.fs.starfarer.api.util.Misc;
+import data.kaysaar.aotd.vok.scripts.misc.AoTDCompoundShowcase;
 import data.kaysaar.aotd.vok.scripts.misc.AoTDFuelConsumptionScript;
 import data.kaysaar.aotd.vok.scripts.misc.AotdFuelConsumptionV2;
 
@@ -90,6 +91,11 @@ public class CompoundActivation extends BaseToggleAbility {
                         "" + fuel,
                         "" + effectiveFuel
                 );
+
+                if (AoTDCompoundShowcase.showInAbilityTooltip()) {
+                    tooltip.addCustom(new AoTDCompoundShowcase(getTooltipWidth() - 15f, 24f).getMainPanel(), pad);
+                    tooltip.addSpacer(10f);
+                }
 
                 if (compound <= 0) {
                     tooltip.addPara("No Compound available.", Misc.getNegativeHighlightColor(), pad);

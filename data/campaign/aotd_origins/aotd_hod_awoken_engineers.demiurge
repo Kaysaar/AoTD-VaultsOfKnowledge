@@ -1,0 +1,208 @@
+{
+  "version": 1,
+  "name": "Awoken Engineers",
+  "mods": {
+    "aotd_hod": "AoTD - Hands of Demiurge",
+    "aotd_theory_of_toolbox": "AoTD - Theory of Toolbox",
+    "aotd_vok": "AoTD - Vaults of Knowledge"
+  },
+  "system": {
+    "name": "Helios",
+    "faction": "Hephaestus League",
+    "nebulaSeed": "1950205",
+    "preserveSystemCenter": false,
+    "stars": [
+      "star_blue_giant"
+    ],
+    "starNames": [
+      ""
+    ],
+    "starPlacements": [],
+    "bodies": [
+      {
+        "kind": "planet",
+        "type": "lava",
+        "name": "Pluotos",
+        "x": 3200,
+        "y": 0,
+        "radius": 125,
+        "structureCost": 0,
+        "tags": [],
+        "conditions": [
+          "ore_ultrarich"
+        ]
+      },
+      {
+        "kind": "planet",
+        "type": "irradiated",
+        "name": "Perses",
+        "x": 0,
+        "y": -5400,
+        "radius": 145,
+        "structureCost": 0,
+        "tags": [],
+        "conditions": [
+          "ruins_vast",
+          "extreme_weather"
+        ]
+      },
+      {
+        "kind": "planet",
+        "type": "desert",
+        "name": "Hephaestus",
+        "x": -8200,
+        "y": 0,
+        "radius": 210,
+        "structureCost": 0,
+        "tags": [],
+        "colony": {
+          "size": 4,
+          "industries": [
+            {
+              "id": "population",
+              "cost": 0
+            },
+            {
+              "id": "spaceport",
+              "cost": 0
+            },
+            {
+              "id": "aotd_blacksite",
+              "cost": 0
+            }
+          ],
+          "conditions": [
+            "pre_collapse_facility",
+            "aotd_nidavelir_complex"
+          ]
+        }
+      },
+      {
+        "kind": "planet",
+        "type": "water",
+        "name": "Demeter",
+        "x": -8200,
+        "y": 640,
+        "radius": 65,
+        "structureCost": 0,
+        "tags": [],
+        "focusBody": 2,
+        "colony": {
+          "size": 3,
+          "industries": [
+            {
+              "id": "population",
+              "cost": 0
+            },
+            {
+              "id": "spaceport",
+              "cost": 0
+            },
+            {
+              "id": "aquaculture",
+              "cost": 0
+            }
+          ],
+          "conditions": [
+            "habitable",
+            "mild_climate",
+            "water_surface"
+          ]
+        }
+      },
+      {
+        "kind": "ring",
+        "type": "asteroid_belt",
+        "name": "Asteroid belt",
+        "x": 9800,
+        "y": 0,
+        "radius": 0,
+        "structureCost": 0,
+        "tags": []
+      },
+      {
+        "kind": "planet",
+        "type": "gas_giant",
+        "name": "Diespieter",
+        "x": 0,
+        "y": 12100,
+        "radius": 350,
+        "structureCost": 0,
+        "tags": [],
+        "conditions": [
+          "volatiles_abundant",
+          "extreme_weather"
+        ]
+      },
+      {
+        "kind": "planet",
+        "type": "barren",
+        "name": "Hermes",
+        "x": 750,
+        "y": 12100,
+        "radius": 94,
+        "structureCost": 0,
+        "tags": [],
+        "focusBody": 5,
+        "conditions": [
+          "no_atmosphere",
+          "ore_rich"
+        ]
+      },
+      {
+        "kind": "planet",
+        "type": "barren",
+        "name": "Ares",
+        "x": -1000,
+        "y": 12100,
+        "radius": 105,
+        "structureCost": 0,
+        "tags": [],
+        "focusBody": 5,
+        "conditions": [
+          "no_atmosphere",
+          "ore_moderate",
+          "rare_ore_moderate"
+        ]
+      },
+      {
+        "kind": "planet",
+        "type": "frozen",
+        "name": "Dionysius",
+        "x": 0,
+        "y": 13350,
+        "radius": 110,
+        "structureCost": 0,
+        "tags": [],
+        "focusBody": 5,
+        "conditions": [
+          "volatiles_diffuse"
+        ]
+      }
+    ],
+    "tabs": [
+      {
+        "id": "aotd_hod_technologies",
+        "choices": [
+          ["aotd_tech_exoskeletons", "true"],
+          ["aotd_tech_nanometal", "true"],
+          ["aotd_tech_hull_manufacture", "true"],
+          ["aotd_tech_antimatter_production", "true"],
+          ["aotd_tech_advanced_mining_equipment", "true"],
+          ["aotd_tech_maglev", "true"],
+          ["aotd_tech_orbital_assembly", "true"],
+          ["aotd_tech_alloy_production", "true"],
+          ["aotd_tech_streamlined_production", "true"],
+          ["aotd_tech_deep_mining_methods", "true"],
+          ["aotd_tech_sophisticated_electronics", "true"],
+          ["aotd_tech_orbital_fleetwork", "true"],
+          ["aotd_tech_orbital_skunkwork", "true"]
+        ]
+      }
+    ]
+  },
+  "illustration": "nidavelir_destroyed",
+  "summary": "Lead the engineers who woke beneath the shattered ring of Nidavelir.",
+  "description": "When a nearby star went supernova, we sealed our families inside the stasis bunkers of the Nidavelir ring. Two centuries later, the failing pods woke us. Perses is a graveyard. Half the ring lies scattered across the deserts of Hephaestus. No one in the Domain answers our calls.",
+  "effects": "You lead the Hephaestus League on the southeastern fringe of the Sector. Your engineers can build Mining Megaplexes, Orbital Fleetworks, Orbital Skunkworks and High-tech Industry. The Hegemony, Tri-Tachyon, the Persean League and the Luddic Church are hostile to your claim."
+}

@@ -27,6 +27,10 @@ public class MegastructureClaimEvent extends BaseFactionTimelineEvent {
         this.imageName = imageName;
     }
 
+    public String getMegastructureId() {
+        return megastructureID;
+    }
+
     @Override
     public String getImagePath() {
         return imageName;

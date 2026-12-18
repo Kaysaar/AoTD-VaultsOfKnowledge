@@ -32,6 +32,7 @@ import data.kaysaar.aotd.vok.Ids.AoTDConditions;
 import data.kaysaar.aotd.vok.Ids.AoTDIndustries;
 
 import data.kaysaar.aotd.vok.campaign.econ.megastructures.models.BaseMegastructureScript;
+import data.kaysaar.aotd.vok.demiurge.AwokenEngineersOriginHandler;
 import data.kaysaar.aotd.vok.misc.AoTDMisc;
 import data.kaysaar.aotd.vok.scripts.pcf.unique.MeetTheSpy;
 import data.kaysaar.aotd.vok.scripts.research.AoTDFactionResearchManager;
@@ -366,6 +367,7 @@ public class AoTDDataInserter {
     }
 
     public void spawnMegas() {
+        if (Global.getSettings().getModManager().isModEnabled("aotd_hod") && AwokenEngineersOriginHandler.isSelected()) return;
         ArrayList<StarSystemAPI> hypershuntSystems = AoTDMisc.getStarSystemWithMegastructure("coronal_tap");
         List<StarSystemAPI> systems = List.of();
         for (StarSystemAPI hypershuntSystem : hypershuntSystems) {
@@ -385,6 +387,10 @@ public class AoTDDataInserter {
             planet = spawnFallbackPlanet(possibleSystems, "Pluto", Planets.PLANET_LAVA);
         }
         if (planet == null) return;
+        placePluto(planet);
+    }
+
+    public static void placePluto(PlanetAPI planet) {
         for (Map.Entry<String, String> entry : ResourceDepositsCondition.COMMODITY.entrySet()) {
             if (entry.getValue().equals(Commodities.RARE_ORE) || entry.getValue().equals(Commodities.ORE)) {
                 planet.getMarket().removeCondition(entry.getKey());

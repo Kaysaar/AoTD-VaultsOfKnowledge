@@ -1,4 +1,9 @@
 {
+    "aotd_hod_marketConditions": ["aotd_nidavelir_complex", "aotd_pluto_station"],
+    "aotd_hod_conditionEffects": {
+        "aotd_nidavelir_complex": {"planetMemoryFlag": "$aotd_mega_already", "entity": "nid_shipyards_damaged", "industry": "nidavelir_complex", "companionCondition": "aotd_crashed_ring_segmnets"},
+        "aotd_pluto_station": {"planetMemoryFlag": "$aotd_mega_already", "entity": "aotd_pluto_station", "industry": "pluto_station", "companionCondition": "aotd_logistic_boneyards", "spawnEntity": true}
+    },
 	"bonusXP":{"aotdSpyMash":0},
 	
 	"aotd_tier_1_unlock":false, # Unlock vanilla tier of buildings by default
@@ -48,6 +53,51 @@
   "aotd_shrouded_catalytic_core"
 ],
 	"graphics":{
+		"aotd_origin_illustrations": {
+			"nidavelir": "graphics/illustrations/nidavelir.png",
+			"nidavelir_destroyed": "graphics/illustrations/nidavelir_destroyed.png",
+			"aotd_hyperspace_scanner_gas": "graphics/illustrations/aotd_hyperspace_scanner_gas.png",
+			"aotd_hyperspace_scanner_ice": "graphics/illustrations/aotd_hyperspace_ice.png",
+			"aotd_vok_industry_aotd_city_thrusters_reserve": "graphics/icons/industry/aotd_maglev.png",
+			"aotd_vok_industry_aotd_resort_center": "graphics/icons/industry/aotd_resort_center.png",
+			"aotd_vok_industry_aotd_crystal_casino_estate": "graphics/icons/industry/aotd_crystal_casino.png",
+			"aotd_vok_industry_aotd_terminus": "graphics/icons/industry/aotd_terminus.png",
+			"aotd_vok_industry_aotd_trade_outpost": "graphics/icons/industry/aotd_trade_post.png",
+			"aotd_vok_industry_aotd_underworld": "graphics/icons/industry/aotd_underworld.png",
+			"aotd_vok_industry_aotd_research_facility": "graphics/icons/industry/aotd_research_facility.png",
+			"aotd_vok_industry_aotd_blacksite": "graphics/icons/industry/black_site_research_crop.png",
+			"aotd_vok_industry_aotd_fuel_refinery": "graphics/icons/industry/aotd_fuel_refinery.png",
+			"aotd_vok_industry_aotd_exomatter_processing": "graphics/icons/industry/aotd_exomatter_processing.png",
+			"aotd_vok_industry_aotd_citadel": "graphics/icons/industry/aotd_star_citadel.png",
+			"aotd_vok_industry_aotd_monoculture_plots": "graphics/icons/industry/aotd_monoculture.png",
+			"aotd_vok_industry_aotd_artisanal_farming": "graphics/icons/industry/aotd_artisanal.png",
+			"aotd_vok_industry_aotd_subsidised_farming": "graphics/icons/industry/aotd_subsidised_farming.png",
+			"aotd_vok_industry_aotd_fishing_harbour": "graphics/icons/industry/aotd_fishing_harbour.png",
+			"aotd_vok_industry_aotd_extractive_operation": "graphics/icons/industry/aotd_extractive_operation.png",
+			"aotd_vok_industry_aotd_plasma_harvester": "graphics/icons/industry/aotd_plasma_harvester.png",
+			"aotd_vok_industry_aotd_mining_megaplex": "graphics/icons/industry/aotd_mining_megaplex.png",
+			"aotd_vok_industry_aotd_smelting": "graphics/icons/industry/aotd_smelting.png",
+			"aotd_vok_industry_aotd_crystalizator": "graphics/icons/industry/aotd_crystalizator.png",
+			"aotd_vok_industry_aotd_enrichment_facility": "graphics/icons/industry/aotd_enrichment_facility.png",
+			"aotd_vok_industry_aotd_light_production": "graphics/icons/industry/aotd_lightproduction.png",
+			"aotd_vok_industry_aotd_hightech_industry": "graphics/icons/industry/aotd_hightech.png",
+			"aotd_vok_industry_aotd_druglight": "graphics/icons/industry/aotd_druglight.png",
+			"aotd_vok_industry_aotd_commercial_manu": "graphics/icons/industry/aotd_commercial_manu.png",
+			"aotd_vok_industry_aotd_civilian_heavy_prod": "graphics/icons/industry/aotd_civilian_heavy_prod.png",
+			"aotd_vok_industry_triheavy": "graphics/icons/industry/aotd_orbital_skunkwork.png",
+			"aotd_vok_industry_hegeheavy": "graphics/icons/industry/aotd_fleetworks.png",
+			"aotd_vok_industry_aotd_macro_industrial_complex": "graphics/icons/industry/aotd_macro_complex.png",
+			"aotd_vok_industry_nidavelir_complex": "graphics/icons/industry/aotd_nidavelir_ind_restored.png",
+			"aotd_vok_industry_pluto_station": "graphics/icons/industry/aotd_pluto_industry.png",
+			"aotd_vok_industry_aotd_coronal_control": "graphics/icons/megastructures/coronal_control.png",
+			"aotd_vok_industry_aotd_coronal_wormhole_ind": "graphics/icons/megastructures/aotd_coronal_wormhole.jpg",
+			"aotd_vok_industry_aotd_coronal_collector_ind": "graphics/icons/megastructures/aotd_coronal_collector.jpg",
+			"aotd_vok_industry_aotd_bfc_ind": "graphics/icons/industry/aotd_bifrost_control_ceneter.png",
+			"aotd_vok_industry_aotd_daedalus_array": "graphics/icons/industry/aotd_daedalus_array.png",
+			"aotd_vok_industry_aotd_garden_of_elysium": "graphics/icons/industry/aotd_gardens_of_elysium.png",
+			"aotd_vok_industry_aotd_persean_university": "graphics/icons/industry/aotd_institute_of_technology.png",
+			"aotd_vok_industry_aotd_charon_ferry": "graphics/icons/industry/aotd_charon_ferry.png"
+		},
 		"characters": {
 			"sophia":"graphics/portraits/characters/sophia.png"
 		},

@@ -1,4 +1,5 @@
 name,id,planetary,decivRemove,script,desc,icon,order
+Pre-Collapse Population,aotd_pre_collapse_population,,TRUE,com.fs.starfarer.api.impl.campaign.econ.BaseMarketConditionPlugin,"The founders of this colony survived the Collapse in the stasis bunkers of the Nidavelir ring. Many still carry their Domain work permits.",graphics/icons/markets/refugee_population.png,112
 ,,,,,,,
 AoDFoodDemand,AoDFoodDemand,,TRUE,data.kaysaar.aotd.vok.campaign.econ.conditions.AoDFoodDemand,,graphics/icons/markets/cryosanctum.png,1000
 aotd_industry_synergies,aotd_industry_synergies,,TRUE,data.kaysaar.aotd.vok.campaign.econ.conditions.IndustrySynergiesCond,,graphics/icons/markets/capital.png,19

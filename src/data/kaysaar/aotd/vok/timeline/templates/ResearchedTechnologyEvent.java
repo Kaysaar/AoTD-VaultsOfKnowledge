@@ -9,9 +9,32 @@ import data.kaysaar.aotd.vok.scripts.research.AoTDMainResearchManager;
 import data.scripts.models.BaseFactionTimelineEvent;
 
 public class ResearchedTechnologyEvent extends BaseFactionTimelineEvent {
+
+    @Override
+    public boolean isFactionWideHistoryEvent() {
+        return true;
+    }
+
+    @Override
+    public boolean showHistoryNote() {
+        return false;
+    }
+
+
     String technologyId;
+    private String technologyName;
+
     public ResearchedTechnologyEvent(String technologyId) {
         this.technologyId = technologyId;
+    }
+
+    public ResearchedTechnologyEvent(String technologyId, String technologyName) {
+        this(technologyId);
+        this.technologyName = technologyName;
+    }
+
+    public String getTechnologyId() {
+        return technologyId;
     }
 
     @Override
@@ -21,6 +44,7 @@ public class ResearchedTechnologyEvent extends BaseFactionTimelineEvent {
 
     @Override
     public String getTitleOfEvent() {
+        if (technologyName != null) return technologyName;
         return AoTDMainResearchManager.getInstance().getNameForResearchBd(technologyId);
     }
 
@@ -45,7 +69,7 @@ public class ResearchedTechnologyEvent extends BaseFactionTimelineEvent {
         );
         tooltip.addPara(
                 "This advancement opens new paths for development, production, and strategic superiority across multiple domains. " +
-                        "The implications of this research will ripple across the Sector—whether through more efficient industries, advanced weaponry, or entirely new capabilities.",
+                        "The implications of this research will ripple across the SectorĂ˘â‚¬â€ťwhether through more efficient industries, advanced weaponry, or entirely new capabilities.",
                 5f
         );
     }
@@ -63,7 +87,7 @@ public class ResearchedTechnologyEvent extends BaseFactionTimelineEvent {
 
     @Override
     public void updateDataUponEntryOfUI() {
-        lastSavedName = AoTDMainResearchManager.getInstance().getNameForResearchBd(technologyId);
+        lastSavedName = technologyName != null ? technologyName : AoTDMainResearchManager.getInstance().getNameForResearchBd(technologyId);
     }
 
     @Override

@@ -24,5 +24,10 @@
     <orderEntry type="library" name="niko_stationAugments" level="project" />
     <orderEntry type="library" name="VideoLib" level="project" />
     <orderEntry type="library" name="AoTDToolboxTheory" level="project" />
+    <orderEntry type="module-library" scope="PROVIDED">
+      <library name="Hands of Demiurge">
+        <CLASSES><root url="jar://$MODULE_DIR$/../../Ashes of the Domain - Hands of Demiurge/jars/HandsOfDemiurge.jar!/" /></CLASSES>
+      </library>
+    </orderEntry>
   </component>
 </module>

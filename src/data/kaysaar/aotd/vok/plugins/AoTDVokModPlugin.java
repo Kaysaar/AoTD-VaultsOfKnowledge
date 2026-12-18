@@ -1,10 +1,15 @@
 package data.kaysaar.aotd.vok.plugins;
 
 
+import data.kaysaar.aotd.vok.timeline.VaultsTimelineEvents;
+import java.util.Map;
+import data.scripts.models.BaseFactionTimelineEvent;
 import ashlib.data.plugins.events.AshlibBaseEventManager;
 import ashlib.data.plugins.misc.AshMisc;
 import com.fs.starfarer.api.BaseModPlugin;
 import com.fs.starfarer.api.Global;
+import data.kaysaar.aotd.vok.demiurge.AwokenEngineersHistory;
+import data.kaysaar.aotd.vok.demiurge.VaultsCreatorListener;
 import data.kaysaar.aotd.vok.events.SophiaAndersonExpansionProposal;
 import data.kaysaar.aotd.vok.scripts.pcf.unique.MeetTheSpy;
 import data.kaysaar.aotd.vok.campaign.econ.stablestructures.CrystalCasinoGuestManager;
@@ -30,7 +35,6 @@ import data.kaysaar.aotd.tot.scripts.trade.contracts.rewards.creators.impl.playe
 import data.kaysaar.aotd.vok.Ids.AoTDCommodities;
 import data.kaysaar.aotd.vok.Ids.AoTDIndustries;
 import data.kaysaar.aotd.vok.Ids.AoTDItems;
-import data.kaysaar.aotd.vok.Ids.AoTDMemFlags;
 import data.kaysaar.aotd.vok.campaign.econ.colonydevelopment.impl.*;
 import data.kaysaar.aotd.vok.campaign.econ.colonydevelopment.models.ColonyDevelopmentManager;
 
@@ -68,6 +72,7 @@ import data.kaysaar.aotd.vok.scripts.coreui.listeners.ColonyUIListener;
 import data.kaysaar.aotd.vok.scripts.coreui.listeners.MarketContextListenerInjector;
 import data.kaysaar.aotd.vok.scripts.misc.AoTDAshPadUIScript;
 import data.kaysaar.aotd.vok.scripts.misc.AoTDCompoundUIInMarketScript;
+import data.kaysaar.aotd.vok.scripts.misc.AoTDCompoundShowcase;
 import data.kaysaar.aotd.vok.scripts.misc.AoTDCompoundUIScript;
 import data.kaysaar.aotd.vok.scripts.misc.AoTDFuelConsumptionScript;
 import data.kaysaar.aotd.vok.scripts.research.AoTDFactionResearchProgressionScript;
@@ -82,27 +87,6 @@ import data.kaysaar.aotd.vok.scripts.specialprojects.SpecialProjectSpecManager;
 import data.kaysaar.aotd.vok.scripts.specialprojects.listeners.NidavelirSPListener;
 import data.kaysaar.aotd.vok.scripts.specialprojects.projects.shroud.ShroudProjectMisc;
 import data.kaysaar.aotd.vok.scripts.specialprojects.projects.shroud.listeners.ShroudCommodityUpdater;
-import data.kaysaar.aotd.vok.timeline.military.LockheedDomainEvent;
-import data.kaysaar.aotd.vok.timeline.military.OrbitalFleetworkEvent;
-import data.kaysaar.aotd.vok.timeline.military.TierFourStationHighTechEvent;
-import data.kaysaar.aotd.vok.timeline.military.TierFourStationLowTechEvent;
-import data.kaysaar.aotd.vok.timeline.prosperity.DadelousArrayEvent;
-import data.kaysaar.aotd.vok.timeline.prosperity.GardensOfElysiumEvent;
-import data.kaysaar.aotd.vok.timeline.unique.FirstGrandWonderEvent;
-import data.kaysaar.aotd.vok.timeline.prosperity.MiningMegaplexEvent;
-import data.kaysaar.aotd.vok.timeline.prosperity.ResortCenterWorld;
-import data.kaysaar.aotd.vok.timeline.research.JanusDeviceEvent;
-import data.kaysaar.aotd.vok.timeline.research.ResearchFacilityEvent;
-import data.kaysaar.aotd.vok.timeline.research.MacroIndustrialComplexResearch;
-import data.kaysaar.aotd.vok.timeline.research.StreamlinedProductionResearch;
-import data.kaysaar.aotd.vok.timeline.templates.FirstSystemStructureEvent;
-import data.kaysaar.aotd.vok.timeline.templates.SpecialProjectCompletionEvent;
-import data.kaysaar.aotd.vok.timeline.unique.BifrostNetworkEstablished;
-import data.kaysaar.aotd.vok.timeline.unique.HyperdimensionalProcessorEvent;
-import data.listeners.timeline.MiscEventListener;
-import data.listeners.timeline.models.FirstIndustryListener;
-import data.memory.AoTDSopMemFlags;
-import data.scripts.managers.TimelineListenerManager;
 import kaysaar.bmo.buildingmenu.additionalreq.AdditionalReqManager;
 import kaysaar.bmo.buildingmenu.upgradepaths.CustomUpgradePath;
 import kaysaar.bmo.buildingmenu.upgradepaths.UpgradePathManager;
@@ -117,7 +101,6 @@ import org.lwjgl.util.vector.Vector2f;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
-import java.util.List;
 
 
 public class AoTDVokModPlugin extends BaseModPlugin implements MarketContextListenerInjector {
@@ -159,6 +142,10 @@ public class AoTDVokModPlugin extends BaseModPlugin implements MarketContextList
 
     @Override
     public void onApplicationLoad() throws Exception {
+        if (Global.getSettings().getModManager().isModEnabled("aotd_hod"))VaultsCreatorListener.register();
+        if (Global.getSettings().getModManager().isModEnabled("aotd_sop")) {
+            VaultsTimelineEvents.registerHistory();
+        }
         Global.getSettings().loadFont(fontInsigniaMedium);
         Global.getSettings().loadTexture("graphics/factions/aotd_domain_res.png");
         Global.getSettings().loadTexture("graphics/factions/aotd_domain_res_crest.png");
@@ -586,6 +573,9 @@ public class AoTDVokModPlugin extends BaseModPlugin implements MarketContextList
     public void onGameLoad(boolean newGame) {
 
         super.onGameLoad(newGame);
+        if (Global.getSettings().getModManager().isModEnabled("aotd_hod") && Global.getSettings().getModManager().isModEnabled("aotd_sop")) {
+            AwokenEngineersHistory.recordHistory();
+        }
         CrystalCasinoGuestManager.register();
         BifrostSystemStructure.restoreExistingGates();
         OrbitalConfigurationTheoryListener.register();
@@ -684,7 +674,7 @@ public class AoTDVokModPlugin extends BaseModPlugin implements MarketContextList
                 }
             }
         });
-        if (Global.getSector().getMemory().is("$aotd_compound_unlocked", true)) {
+        if (!AoTDCompoundShowcase.showInAbilityTooltip() && Global.getSector().getMemory().is("$aotd_compound_unlocked", true)) {
             Global.getSector().addTransientScript(new AoTDCompoundUIScript());
         }
         Global.getSector().registerPlugin(new AoTDCoreCampaignPluginImpl());
@@ -743,9 +733,6 @@ public class AoTDVokModPlugin extends BaseModPlugin implements MarketContextList
         populateColonyDevelopment();
 
         AoTDProductionManager.getInstance().ensureScriptExists();
-        if (Global.getSettings().getModManager().isModEnabled("aotd_sop")) {
-            addEvents();
-        }
 
         // save backwards compatible bifrost map tooltip fix
         for (SectorEntityToken entity : Global.getSector().getEntitiesWithTag("bifrost")) {
@@ -781,34 +768,8 @@ public class AoTDVokModPlugin extends BaseModPlugin implements MarketContextList
         listeners.clear();
     }
 
-    public void addEvents() {
-        TimelineListenerManager manager = TimelineListenerManager.getInstance();
-        for (String structureId : List.of("aotd_abyssal_lighthouse", "aotd_gnajid_station",
-                "aotd_hypershunt_receiver", "aotd_crystal_casino")) {
-            manager.addNewListener(new MiscEventListener(new FirstSystemStructureEvent(structureId)));
-        }
-        BlackSiteProjectManager.getInstance().getProjects().values().forEach(x -> manager.addNewListener(new MiscEventListener(AoTDMemFlags.RESEARCH_PROJECT_EVENT, new SpecialProjectCompletionEvent(x.getProjectSpec().getId()))));
-        TimelineListenerManager.getInstance().addNewListener(new MiscEventListener(AoTDMemFlags.MEGASTRUCTURE_FLAG_DISCOVERY, new BifrostNetworkEstablished()));
-        TimelineListenerManager.getInstance().addNewListener(new MiscEventListener(AoTDSopMemFlags.FIRST_ITEM, new HyperdimensionalProcessorEvent()));
-        TimelineListenerManager.getInstance().addNewListener(new MiscEventListener(AoTDMemFlags.RESEARCH_TECH_EVENT, new StreamlinedProductionResearch()));
-        TimelineListenerManager.getInstance().addNewListener(new MiscEventListener(AoTDMemFlags.RESEARCH_TECH_EVENT, new MacroIndustrialComplexResearch()));
-        TimelineListenerManager.getInstance().addNewListener(new MiscEventListener(AoTDMemFlags.RESEARCH_TECH_EVENT, new JanusDeviceEvent()));
-
-        TimelineListenerManager.getInstance().addNewListener(new FirstIndustryListener(AoTDSopMemFlags.FIRST_INDUSTRY, new LockheedDomainEvent(null)));
-        TimelineListenerManager.getInstance().addNewListener(new FirstIndustryListener(AoTDSopMemFlags.FIRST_INDUSTRY, new OrbitalFleetworkEvent(null)));
-
-        TimelineListenerManager.getInstance().addNewListener(new FirstIndustryListener(AoTDSopMemFlags.FIRST_INDUSTRY, new TierFourStationLowTechEvent(null)));
-        TimelineListenerManager.getInstance().addNewListener(new FirstIndustryListener(AoTDSopMemFlags.FIRST_INDUSTRY, new TierFourStationHighTechEvent(null)));
-        TimelineListenerManager.getInstance().addNewListener(new FirstIndustryListener(AoTDSopMemFlags.FIRST_INDUSTRY, new DadelousArrayEvent(null)));
-        TimelineListenerManager.getInstance().addNewListener(new FirstIndustryListener(AoTDSopMemFlags.FIRST_INDUSTRY, new GardensOfElysiumEvent(null)));
-        TimelineListenerManager.getInstance().addNewListener(new FirstIndustryListener(AoTDSopMemFlags.FIRST_INDUSTRY, new FirstGrandWonderEvent("aotd_persean_university")));
-        TimelineListenerManager.getInstance().addNewListener(new FirstIndustryListener(AoTDSopMemFlags.FIRST_INDUSTRY, new FirstGrandWonderEvent("aotd_charon_ferry")));
-
-        TimelineListenerManager.getInstance().addNewListener(new FirstIndustryListener(AoTDSopMemFlags.FIRST_INDUSTRY, new ResortCenterWorld(null)));
-        TimelineListenerManager.getInstance().addNewListener(new FirstIndustryListener(AoTDSopMemFlags.FIRST_INDUSTRY, new MiningMegaplexEvent(null)));
-        TimelineListenerManager.getInstance().addNewListener(new FirstIndustryListener(AoTDSopMemFlags.FIRST_INDUSTRY, new ResearchFacilityEvent(null)));
-
-
+    public static Map<String, BaseFactionTimelineEvent> systemHistory(String name) {
+        return VaultsTimelineEvents.systemHistory(name);
     }
 
     @Override

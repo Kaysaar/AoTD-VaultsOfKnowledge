@@ -1,5 +1,6 @@
 package data.kaysaar.aotd.vok.timeline.unique;
 
+import data.kaysaar.aotd.vok.campaign.econ.megastructures.MegastructureSpecManager;
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.ui.Alignment;
 import com.fs.starfarer.api.ui.TooltipMakerAPI;
@@ -13,6 +14,12 @@ import data.kaysaar.aotd.vok.timeline.templates.MegastructureClaimEvent;
 import data.scripts.models.TimelineEventType;
 
 public class BifrostNetworkEstablished extends MegastructureClaimEvent {
+    public static BifrostNetworkEstablished forHistory() {
+        var spec = MegastructureSpecManager.megastructuresSpec.get("aotd_bifrost");
+        if (spec == null) return null;
+        return new BifrostNetworkEstablished(spec.getName(), Global.getSettings().getSpriteName("megastructureImage", spec.getImageForMegastructure()));
+    }
+
     public BifrostNetworkEstablished() {
         this(
                 BifrostMegastructureManager.getInstance().getMegastructure().getName(), BifrostMegastructureManager.getInstance().getMegastructure().getCurrentImage()
@@ -32,7 +39,7 @@ public class BifrostNetworkEstablished extends MegastructureClaimEvent {
     @Override
     public void createSmallNoteForEvent(TooltipMakerAPI tooltip) {
         tooltip.addPara(
-                "The Bifrost Network is operational — a first step toward bridging the stars, even if it falls short of Domain-era marvels.",
+                "The Bifrost Network is operational â€” a first step toward bridging the stars, even if it falls short of Domain-era marvels.",
                 0f,
                 Misc.getHighlightColor()
         ).setAlignment(Alignment.MID);
@@ -46,18 +53,18 @@ public class BifrostNetworkEstablished extends MegastructureClaimEvent {
     @Override
     public void createDetailedTooltipOnHover(TooltipMakerAPI tooltip) {
         tooltip.addPara(
-                "Rather than salvage the remains of the Domain’s shattered gate network, your scientists took another path: invention. The Bifrost Network is the first homegrown faster-than-light transit system since the Collapse.",
+                "Rather than salvage the remains of the Domainâ€™s shattered gate network, your scientists took another path: invention. The Bifrost Network is the first homegrown faster-than-light transit system since the Collapse.",
                 10f,
                 Misc.getHighlightColor()
         );
 
         tooltip.addPara(
-                "Unlike the ancient gates, Bifrost nodes do not form a seamless interstellar web — not yet. Their range is heavly limited compared to the Gates and their activation volatile. But they work. And most importantly, they are yours.",
+                "Unlike the ancient gates, Bifrost nodes do not form a seamless interstellar web â€” not yet. Their range is heavly limited compared to the Gates and their activation volatile. But they work. And most importantly, they are yours.",
                 5f
         );
 
         tooltip.addPara(
-                "While no match for the Domain’s forgotten masterpieces, Bifrost is proof that the Sector can stand on its own — and perhaps, one day, surpass the old empires that once ruled it.",
+                "While no match for the Domainâ€™s forgotten masterpieces, Bifrost is proof that the Sector can stand on its own â€” and perhaps, one day, surpass the old empires that once ruled it.",
                 5f
         );
     }

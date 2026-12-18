@@ -1,5 +1,6 @@
 package data.kaysaar.aotd.vok.campaign.econ.megastructures.models;
 
+import data.kaysaar.aotd.vok.timeline.templates.MegastructureMilestone;
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.InteractionDialogAPI;
 import com.fs.starfarer.api.campaign.SectorEntityToken;
@@ -11,12 +12,8 @@ import com.fs.starfarer.api.ui.ButtonAPI;
 import com.fs.starfarer.api.ui.CutStyle;
 import com.fs.starfarer.api.ui.TooltipMakerAPI;
 import com.fs.starfarer.api.util.Misc;
-import data.kaysaar.aotd.vok.Ids.AoTDMemFlags;
 import data.kaysaar.aotd.vok.campaign.econ.megastructures.MegastructureSpec;
 import data.kaysaar.aotd.vok.campaign.econ.megastructures.MegastructureSpecManager;
-import data.kaysaar.aotd.vok.timeline.templates.MegastructureClaimEvent;
-import data.kaysaar.aotd.vok.timeline.templates.MegastructureRestoredEvent;
-import data.scripts.managers.AoTDFactionManager;
 
 import java.awt.*;
 import java.util.ArrayList;
@@ -253,12 +250,8 @@ public class BaseMegastructureScript {
             if (tiedMarket.getFaction().isPlayerFaction()) {
                 if (!wasClaimed) {
                     wasClaimed = true;
-                    if (Global.getSettings().getModManager().isModEnabled("aotd_sop")&&!getSpec().hasTag("ignore_timeline")&&tiedMarket.getFaction().isPlayerFaction()) {
-                        MegastructureClaimEvent event =new MegastructureClaimEvent(this.getSpec().getMegastructureID(), getName(), getCurrentImage());
-                        if (!Global.getSector().getMemoryWithoutUpdate().getBoolean(AoTDMemFlags.MEGASTRUCTURE_FLAG_DISCOVERY + "_" + event.getID())) {
-                            event.createIntelEntryForUnlocking();
-                            AoTDFactionManager.getInstance().addEventToTimeline(event);
-                        }
+                    if (Global.getSettings().getModManager().isModEnabled("aotd_sop") && tiedMarket != null && tiedMarket.getFaction().isPlayerFaction()) {
+                        MegastructureMilestone.CLAIMED.record(this);
                     }
                 }
             }
@@ -273,12 +266,8 @@ public class BaseMegastructureScript {
             }
             if(restored){
                 wasFullyRestored = true;
-                if (Global.getSettings().getModManager().isModEnabled("aotd_sop")&&!getSpec().hasTag("ignore_timeline")&&tiedMarket.getFaction().isPlayerFaction()) {
-                    MegastructureRestoredEvent event =new MegastructureRestoredEvent(this.getSpec().getMegastructureID(), getName(), getCurrentImage());
-                    if (!Global.getSector().getMemoryWithoutUpdate().getBoolean(AoTDMemFlags.MEGASTRUCTURE_FLAG_RESTORE + "_" + event.getID())) {
-                        event.createIntelEntryForUnlocking();
-                        AoTDFactionManager.getInstance().addEventToTimeline(event);
-                    }
+                if (Global.getSettings().getModManager().isModEnabled("aotd_sop") && tiedMarket != null && tiedMarket.getFaction().isPlayerFaction()) {
+                    MegastructureMilestone.RESTORED.record(this);
                 }
             }
         }

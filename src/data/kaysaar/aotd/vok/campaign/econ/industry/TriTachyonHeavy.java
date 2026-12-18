@@ -35,7 +35,7 @@ public class TriTachyonHeavy extends AoTDHeavyIndustry {
         supply(Commodities.SUPPLIES, size+3);
         supply(Commodities.HAND_WEAPONS, size+5);
         supply(Commodities.SHIPS, size+5);
-        supply(AoTDCommodities.DOMAIN_GRADE_MACHINERY, size-5);
+        supply(AoTDCommodities.DOMAIN_GRADE_MACHINERY, Math.max(1, size-5));
 
         market.getStats().getDynamic().getMod(Stats.PRODUCTION_QUALITY_MOD).modifyFlat(getModId(1), qualityBonus, "Orbital Skunkworks Facility");
 

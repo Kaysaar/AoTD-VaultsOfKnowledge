@@ -5,6 +5,7 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 
 public class ResearchOptionSpec {
@@ -21,6 +22,7 @@ public class ResearchOptionSpec {
 
 
     public boolean IsResearched;
+    public boolean recordResearchDate;
 
     public String ModId;
 
@@ -167,7 +169,10 @@ public class ResearchOptionSpec {
         int column = obj.getInt("columnNumber");
         int row = obj.getInt("rowNumber");
         String modId = obj.getString("modId");
-        return new ResearchOptionSpec(id, name, tier, iconId, timeToResearch, reqMerged, column, row, generateResearchRewards(rewards), modId, isResearched, reqItems, globalReq);
+        ResearchOptionSpec spec = new ResearchOptionSpec(id, name, tier, iconId, timeToResearch, reqMerged, column, row, generateResearchRewards(rewards), modId, isResearched, reqItems, globalReq);
+        spec.recordResearchDate = Arrays.stream(obj.optString("tags", "").split(","))
+                .map(String::trim).anyMatch("aotd_record_research_date"::equals);
+        return spec;
     }
 
     public static ResearchOptionEra getValueFromNumber(int tier) {
