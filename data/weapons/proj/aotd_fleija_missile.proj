@@ -1,0 +1,32 @@
+{
+  "id": "aotd_fleija_missile",
+  "specClass": "missile",
+  "missileType": "NO_AI",
+  "sprite": "graphics/missiles/aotd_fleja_missle.png",
+  "size": [16, 59],
+  "center": [8, 29.5],
+  "collisionRadius": 30,
+  "collisionClass": "MISSILE_NO_FF",
+  "collisionClassAfterFlameout": "NONE",
+  "renderTargetIndicator": true,
+  "useHitGlowWhenDestroyed": true,
+  "explodesWhenHittingFlares": false,
+  "explosionColor": [100, 185, 255, 255],
+  "explosionRadius": 80,
+  "engineSpec": {
+    "turnAcc": 90,
+    "turnRate": 45,
+    "acc": 55,
+    "dec": 100
+  },
+  "engineSlots": [
+    {
+      "id": "ES1",
+      "loc": [-28, 0],
+      "style": "MISSILE_MIDLINE",
+      "width": 13,
+      "length": 45,
+      "angle": 180
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "id": "aotd_fleija_rocket",
+  "specClass": "missile",
+  "missileType": "NO_AI",
+  "sprite": "graphics/missiles/aotd_fleja_shield.png",
+  "size": [14, 23],
+  "center": [7, 11.5],
+  "collisionRadius": 8,
+  "collisionClass": "NONE",
+  "collisionClassAfterFlameout": "NONE",
+  "renderTargetIndicator": false,
+  "explodesWhenHittingFlares": false,
+  "explosionColor": [255, 35, 55, 255],
+  "explosionRadius": 30,
+  "engineSpec": {
+    "maxSpeed": 900,
+    "turnAcc": 3600,
+    "turnRate": 900,
+    "acc": 2400,
+    "dec": 400
+  },
+  "engineSlots": [
+    {
+      "id": "ES1",
+      "loc": [-10, 0],
+      "style": "CUSTOM",
+      "styleSpec": {
+        "mode": "QUAD_STRIP",
+        "engineColor": [255, 35, 55, 255],
+        "contrailDuration": 0.35,
+        "contrailWidthMult": 1.5,
+        "contrailWidthAddedFractionAtEnd": -0.8,
+        "contrailMinSeg": 4,
+        "contrailMaxSpeedMult": 0,
+        "contrailAngularVelocityMult": 0,
+        "contrailSpawnDistMult": 0.5,
+        "contrailColor": [255, 45, 60, 220],
+        "glowSizeMult": 2,
+        "glowAlternateColor": [255, 75, 90, 150],
+        "type": "GLOW"
+      },
+      "width": 3,
+      "length": 10,
+      "angle": 180
+    }
+  ]
+}

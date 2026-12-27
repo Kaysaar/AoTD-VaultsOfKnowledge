@@ -266,6 +266,9 @@
 
 		},
 		"fx": {
+			"aotd_fleja_shield":"graphics/missiles/aotd_fleja_shield.png",
+			"aotd_fleja_nanite":"graphics/missiles/aotd_fleja_nanite.png",
+			"aotd_gungnir_spear":"graphics/missiles/Gungnir_Spear_Proj.png",
 			"aotd_gungnir_trail1":"graphics/fx/aotd_gungnir_core_trail.png",
 			"aotd_gungnir_trail2":"graphics/fx/aotd_gungnir_star_trail.png",
 			"aotd_gungnir_trail3":"graphics/fx/aotd_gungnir_stripes_trail.png"
@@ -336,6 +339,7 @@
 	},
 	"designTypeColors": {
     "Abyss-Tech": [180, 0, 90, 255],
+    "THREAT-Tech": [180, 180, 180, 255],
 	"Nidavelir Reliquary": [205, 173, 0, 255]
 }
 

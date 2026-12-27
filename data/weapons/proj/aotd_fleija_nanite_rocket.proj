@@ -1,0 +1,47 @@
+{
+  "id": "aotd_fleija_nanite_rocket",
+  "specClass": "missile",
+  "missileType": "NO_AI",
+  "sprite": "graphics/missiles/aotd_fleja_nanite.png",
+  "size": [11, 22],
+  "center": [5.5, 11],
+  "collisionRadius": 8,
+  "collisionClass": "NONE",
+  "collisionClassAfterFlameout": "NONE",
+  "renderTargetIndicator": false,
+  "explodesWhenHittingFlares": false,
+  "explosionColor": [190, 190, 190, 255],
+  "explosionRadius": 30,
+  "engineSpec": {
+    "maxSpeed": 900,
+    "turnAcc": 3600,
+    "turnRate": 900,
+    "acc": 2400,
+    "dec": 400
+  },
+  "engineSlots": [
+    {
+      "id": "ES1",
+      "loc": [-10, 0],
+      "style": "CUSTOM",
+      "styleSpec": {
+        "mode": "QUAD_STRIP",
+        "engineColor": [190, 190, 190, 255],
+        "contrailDuration": 0.35,
+        "contrailWidthMult": 1.5,
+        "contrailWidthAddedFractionAtEnd": -0.8,
+        "contrailMinSeg": 4,
+        "contrailMaxSpeedMult": 0,
+        "contrailAngularVelocityMult": 0,
+        "contrailSpawnDistMult": 0.5,
+        "contrailColor": [205, 205, 205, 180],
+        "glowSizeMult": 2,
+        "glowAlternateColor": [215, 215, 215, 150],
+        "type": "GLOW"
+      },
+      "width": 3,
+      "length": 10,
+      "angle": 180
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "id": "aotd_fleija",
+  "specClass": "projectile",
+  "projectileSpecId": "aotd_fleija_missile",
+  "type": "MISSILE",
+  "size": "LARGE",
+  "everyFrameEffect": "data.kaysaar.aotd.vok.weapons.AoTDFleijaEffect",
+  "turretGunSprite": "graphics/missiles/aotd_fleja_missle.png",
+  "turretSprite": "graphics/weapons/aotd_fleja.png",
+  "hardpointGunSprite": "graphics/missiles/aotd_fleja_missle.png",
+  "hardpointSprite": "graphics/weapons/aotd_fleja.png",
+  "turretOffsets": [7, 0],
+  "hardpointOffsets": [7, 0],
+  "turretAngleOffsets": [0],
+  "hardpointAngleOffsets": [0],
+  "visualRecoil": 1,
+  "renderHints": ["RENDER_BARREL_BELOW"],
+  "barrelMode": "ALTERNATING",
+  "animationType": "SMOKE",
+  "smokeSpec": {
+    "particleSizeMin": 18,
+    "particleSizeRange": 16,
+    "cloudParticleCount": 5,
+    "cloudDuration": 0.6,
+    "cloudRadius": 20,
+    "blowbackParticleCount": 6,
+    "blowbackDuration": 0.9,
+    "blowbackLength": 65,
+    "blowbackSpread": 16,
+    "particleColor": [125, 135, 155, 180]
+  },
+  "fireSoundTwo": "hurricane_mirv_fire"
+}

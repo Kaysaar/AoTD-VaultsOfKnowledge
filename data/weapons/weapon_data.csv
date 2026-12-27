@@ -5,6 +5,9 @@ Entropy Lance,aotd_shadowlance,3,,1000000,2000,7000,,10000,0,7,30,,,,ENERGY,,,1,
 ring deco,ring_deco,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,"hide_in_codex,restricted",,,,,,,,,,,,,001	,
 Gungnir Relic Railgun,gungnir_railgun,3,3,1000000,2500,,7000,4000,5,5,35,,,,KINETIC,12000,,3,3,1,,,,,,,6000,,,,100,,,"no_drop, no_drop_salvage, restricted,always_pierce,codex_unlockable",,Nidavelir Reliquary,,Superweapon,,,,,"%s: Projectiles can pierce through multiple ships, inflicting both EMP and physical damage with each penetration.
 
-%s: Projectiles can damage phased ships while passing through them, making them truly impossible to evade.",Rods from God | Gungnir never misses,"%s: Each shot generates immense stress on the weapon systems, disabling it for %s seconds after firing.",Stress Prevention Circuit | 25,,
+%s: Projectiles can damage phased ships while passing through them, making them truly impossible to evade.",Rods from God | Gungnir never misses,"The %s disables Gungnir for %s seconds after each shot. Ships with sufficiently advanced power systems may bypass this safeguard.",Stress Prevention Circuit | 25,,
 ,,,,,,,#25000,,,,,,,,,#12000,,#3,#5,,#30,,,,,,,,,,,,,,,,,,,,,,,,,,,
+FLEIJA Missile Launcher,aotd_fleija,3,,1000000,2500,,6000,,0,10,35,1,,,KINETIC,0,,0.5,2,1,,0,0,0,0,,180,35,35,10000,,,"DO_NOT_AIM, CONSERVE_ALL","restricted, no_drop, no_drop_salvage, codex_unlockable, no_reload",,THREAT-Tech,,Superweapon,Slow,Excellent,,,"%s: Six Tenebrium-laced rockets force the target's shields offline.
+
+%s: Eight rockets seed the hull with THREAT nanobots. They consume the remaining hull over %s seconds, bypassing armor and shields.",Flux overload | Lattice erosion | 20,Requires a lock on one enemy ship. %s per launcher per combat. Cannot be reloaded. Destroy the carrier before the nanite salvo to prevent infection.,One shot,TRUE,
 Shrouded Railgun,aotd_shroud_railgun,2,,5000,1200,,800,,75,20,26,,,,KINETIC,600,,4,7,1,0.25,0,0,0,0,,800,400,7,,,,STRIKE,"no_drop, no_drop_salvage, restricted,always_pierce,codex_unlockable",,,,Anti-Shield,Fast,,,,,,,,TRUE,15

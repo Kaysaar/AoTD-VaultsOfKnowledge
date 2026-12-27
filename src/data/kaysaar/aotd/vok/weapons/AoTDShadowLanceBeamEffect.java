@@ -14,271 +14,205 @@ import org.lazywizard.lazylib.combat.CombatUtils;
 import org.lwjgl.util.vector.Vector2f;
 
 import java.awt.*;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
+
+import static data.kaysaar.aotd.vok.weapons.AoTDShadowLanceRift.*;
 
 public class AoTDShadowLanceBeamEffect implements BeamEffectPlugin {
 
-	public static float RIFT_DAMAGE = 200f; // happens approximately every 1.25 seconds; ~160 dps per beam
-	public static float DAMAGE_MULT_NORMAL_WEAPON = 0.5f;
-	protected IntervalUtil fireInterval = new IntervalUtil(0.2f, 0.3f);
-	private IntervalUtil RiftLightningBullshit = new IntervalUtil(0.1f, 1f);
-	private IntervalUtil BeamInterval = new IntervalUtil(0.1f, 0.2f);
-	protected boolean hadDamageTargetPrev = false;
-	protected boolean lengthChangedPrev = false;
-	protected float sinceRiftSpawn = 0f;
-	protected Vector2f prevTo = null;
-	protected Vector2f prevFrom = null;
-	boolean spawnedExplosion = false;
-	float countdownOne = 1f;
+    public static float RIFT_DAMAGE = 200f;
+    public static float DAMAGE_MULT_NORMAL_WEAPON = 0.5f;
+    private static final float MIN_RIFT_INTERVAL = 0.2f;
+    private static final float MAX_RIFT_INTERVAL = 0.3f;
+    private static final float NORMAL_RIFT_TIMEOUT = 0.5f;
+    private static final float SYSTEM_RIFT_TIMEOUT = 1f;
+    private static final float RIFT_SPAWN_THRESHOLD = 0.8f;
+    private static final float RIFT_RANGE_FRACTION = 0.9f;
+    private static final float LENGTH_TOLERANCE = 2f;
+    private static final float IMPACT_RIFT_RADIUS = 23f;
+    private static final float MISS_RIFT_RADIUS = 9f;
+    private static final float RIFT_THICKNESS = 22f;
+    private static final float RIFT_FADE_IN = 0.03f;
+    private static final float RIFT_FADE_OUT = 0.35f;
 
-	// Flux Spiker
-	private static final float TARGET_RANGE = 500f;
-	private static final float FLUXRAISE_MULT = 1.5f;
-	private boolean triggered = false;
-	final List<ShipAPI> OBJECTS = new ArrayList();
-	final List<ShipAPI> FTR = new ArrayList();
-	final Vector2f point = new Vector2f();
-	float EMP_DAMAGE = 0f;
-	
-	public AoTDShadowLanceBeamEffect() {
-		fireInterval.randomize();
-		BeamInterval.randomize();
-	}
+    private static final float MIN_LIGHTNING_INTERVAL = 0.1f;
+    private static final float MAX_LIGHTNING_INTERVAL = 1f;
+    private static final float MIN_LIGHTNING_DISTANCE = 100f;
+    private static final float LIGHTNING_THRESHOLD = 0.5f;
+    private static final float LIGHTNING_WIDTH = 32f;
+    private static final float LIGHTNING_CORE_WIDTH = 5f;
+    private static final float MIN_LIGHTNING_DURATION = 0.05f;
+    private static final float BRIGHT_SPOT_LENGTH = 300f;
+    private static final float MAX_BRIGHT_SPOT_FRACTION = 0.33f;
 
-	@Override
-	public void advance(float amount, CombatEngineAPI engine, BeamAPI beam) {
-		if (beam.getSource() == null || beam.getWeapon() == null||!beam.getWeapon().getShip().isAlive()) {
-			return;
-		}
+    private static final float EXPLOSION_DURATION = 0.1f;
+    private static final float EXPLOSION_RADIUS = 75f;
+    private static final float EXPLOSION_CORE_RADIUS = 50f;
+    private static final float MIN_PARTICLE_SIZE = 3f;
+    private static final float PARTICLE_SIZE_RANGE = 3f;
+    private static final float PARTICLE_DURATION = 0.5f;
+    private static final int PARTICLE_COUNT = 0;
+    private static final Color PARTICLE_COLOR = new Color(255, 255, 255, 0);
+    private static final Color EXPLOSION_COLOR = new Color(255, 100, 100, 0);
 
-		// If this shit doesn't work then I don't fucking know anymore
-		float overlevel = 1f;
+    private static final float TARGET_RANGE = 500f;
+    private static final float MIN_FLUX_CAPACITY_MULT = 3f;
+    private static final float FLUX_SPIKE_FRACTION = 0.3f;
 
-		BeamInterval.advance(amount);
-		if (BeamInterval.intervalElapsed()) {
-			overlevel = countdownOne += 1 * amount;
+    protected IntervalUtil fireInterval = new IntervalUtil(MIN_RIFT_INTERVAL, MAX_RIFT_INTERVAL);
+    private final IntervalUtil lightningInterval = new IntervalUtil(MIN_LIGHTNING_INTERVAL, MAX_LIGHTNING_INTERVAL);
+    private AoTDShadowLanceRenderer renderer;
+    protected boolean hadDamageTargetPrev = false;
+    protected boolean lengthChangedPrev = false;
+    protected float sinceRiftSpawn = 0f;
+    protected Vector2f prevTo = null;
+    protected Vector2f prevFrom = null;
+    private boolean spawnedExplosion;
+    private boolean fluxSpikeApplied;
 
-			beam.setCoreColor(
-					new Color(255, 255, 255,
-							AoTDShadowLanceBeamEffect.clamp255((int) (250 * Math.sqrt(overlevel)))));
+    public AoTDShadowLanceBeamEffect() {
+        fireInterval.randomize();
+    }
 
-			beam.setFringeColor(
-					new Color(
-							beam.getFringeColor().getRed(), beam.getFringeColor().getGreen(), beam.getFringeColor().getBlue(),
-							AoTDShadowLanceBeamEffect.clamp255((int) (250 * Math.sqrt(overlevel)))));
-		}
+    @Override
+    public void advance(float amount, CombatEngineAPI engine, BeamAPI beam) {
+        if (beam.getSource() == null || beam.getWeapon() == null || !beam.getWeapon().getShip().isAlive()) {
+            return;
+        }
 
-		boolean normalWeaponMode = !beam.getSource().hasTag(DarkenedGazeSystemScript.DARKENED_GAZE_SYSTEM_TAG);
-		boolean primary = beam.getWeapon().getCustom() == DarkenedGazeSystemScript.DARKENED_GAZE_PRIMARY_WEAPON_TAG;
-		if (normalWeaponMode) primary = true;
-		
-		sinceRiftSpawn += amount;
-		
-		float maxRange = beam.getWeapon().getRange();
-		Vector2f from = beam.getFrom();
-		Vector2f to = beam.getRayEndPrevFrame();
-		Vector2f to2 = beam.getTo();
-		float dist = Misc.getDistance(from, to);
-		float dist2 = Misc.getDistance(from, to2);
+        if (renderer == null || renderer.isExpired()) {
+            float load = beam.getWeapon().getEffectPlugin() instanceof AoTDShadowLanceVFXEffect effect
+                    ? effect.getFluxLoad() : 0f;
+            renderer = new AoTDShadowLanceRenderer(beam, load);
+            engine.addLayeredRenderingPlugin(renderer).getLocation().set(beam.getFrom());
+        }
 
-		if (dist2 < dist) {
-			to = to2;
-			dist = dist2;
-		}
+        boolean normalWeaponMode = !beam.getSource().hasTag(DarkenedGazeSystemScript.DARKENED_GAZE_SYSTEM_TAG);
+        boolean primary = normalWeaponMode || beam.getWeapon().getCustom() == DarkenedGazeSystemScript.DARKENED_GAZE_PRIMARY_WEAPON_TAG;
 
-		boolean hasDamageTarget = beam.getDamageTarget() != null;
-		boolean lengthChanged = prevTo == null || Math.abs(Misc.getDistance(prevFrom, prevTo) - Misc.getDistance(from, to)) > 2f;
-		
-		boolean forceRiftSpawn = (hasDamageTarget && !hadDamageTargetPrev) || (!lengthChanged && lengthChangedPrev);
+        sinceRiftSpawn += amount;
 
-		if (!primary) {
-			forceRiftSpawn = false;
-		}
-		
-		lengthChangedPrev = lengthChanged;
-		hadDamageTargetPrev = hasDamageTarget;
-		prevFrom = new Vector2f(from);
-		prevTo = new Vector2f(to);
+        float maxRange = beam.getWeapon().getRange();
+        Vector2f from = beam.getFrom();
+        Vector2f to = beam.getRayEndPrevFrame();
+        Vector2f currentEnd = beam.getTo();
+        float length = Misc.getDistance(from, to);
+        float currentLength = Misc.getDistance(from, currentEnd);
 
-		fireInterval.advance(amount);
-		if (fireInterval.intervalElapsed() || forceRiftSpawn) {
-			if (beam.getDamageTarget() == null && dist < maxRange * 0.9f) {
-				return;
-			}
-			if (beam.getBrightness() < 1) {
-				return;
-			}
-			
-			Color color = RiftLightningEffect.RIFT_LIGHTNING_COLOR;
-			
-			spawnedExplosion = false;
-			float maxTimeWithoutExplosion = 1f;
-			if (normalWeaponMode) {
-				maxTimeWithoutExplosion = 0.5f;
-			}
-			if ((float) Math.random() > 0.8f || forceRiftSpawn || (primary && sinceRiftSpawn > maxTimeWithoutExplosion)) {
-				DamagingProjectileAPI explosion = engine.spawnDamagingExplosion(
-								createExplosionSpec(normalWeaponMode ? DAMAGE_MULT_NORMAL_WEAPON : 1f),
-								beam.getSource(), to
-				);
+        if (currentLength < length) {
+            to = currentEnd;
+            length = currentLength;
+        }
 
-				float distFactor = 0f;
+        boolean hasDamageTarget = beam.getDamageTarget() != null;
+        boolean newImpact = hasDamageTarget && !hadDamageTargetPrev;
+        if (newImpact) renderer.impact();
+        boolean lengthChanged = prevTo == null || Math.abs(Misc.getDistance(prevFrom, prevTo) - length) > LENGTH_TOLERANCE;
 
-				if (dist > 500f) {
-					distFactor = (dist - 500f) / 1500f;
-					if (distFactor < 0f) distFactor = 0f;
-					if (distFactor > 1f) distFactor = 1f;
-				}
-				
-				float sizeAdd = 5f * distFactor;
-				float baseSize = 15f;
-				if (normalWeaponMode) {
-					baseSize *= 0.5f;
-					sizeAdd = 0f; // beam is not getting wider at end, so don't increase explosion size
-				}
-				
-				NEParams p = RiftCascadeMineExplosion.createStandardRiftParams(
-											color, baseSize + sizeAdd
-				);
-				p.noiseMult = 6f;
-				p.thickness = 25f;
-				p.fadeOut = 0.5f;
-				p.spawnHitGlowAt = 1f;
-				p.additiveBlend = true;
-				p.blackColor = Color.white;
-				p.underglow = null;
-				p.withNegativeParticles = false;
-				p.withHitGlow = false;
-				p.fadeIn = 0f;
-				
-				RiftCascadeMineExplosion.spawnStandardRift(explosion, p);
-				
-				spawnedExplosion = true;
-				sinceRiftSpawn = 0f;
-			}
-		}
+        boolean forceRiftSpawn = primary && (newImpact || (!lengthChanged && lengthChangedPrev));
 
-		RiftLightningBullshit.advance(amount);
-		if (RiftLightningBullshit.intervalElapsed()) {
-			Color color = RiftLightningEffect.RIFT_LIGHTNING_COLOR;
+        lengthChangedPrev = lengthChanged;
+        hadDamageTargetPrev = hasDamageTarget;
+        prevFrom = new Vector2f(from);
+        prevTo = new Vector2f(to);
 
-			if (dist > 100f && ((float) Math.random() > 0.5f || (normalWeaponMode && spawnedExplosion))) {
-				//if (dist > 100f && spawnedExplosion) {
-				EmpArcParams params = new EmpArcParams();
-				params.segmentLengthMult = 8f;
-				params.zigZagReductionFactor = 0.15f;
-				params.fadeOutDist = 100f; //50f
-				params.minFadeOutMult = 10f;
-				params.flickerRateMult = 0.5f;
+        fireInterval.advance(amount);
+        if (fireInterval.intervalElapsed() || forceRiftSpawn) {
+            if (!hasDamageTarget && length < maxRange * RIFT_RANGE_FRACTION) {
+                return;
+            }
+            if (beam.getBrightness() < 1f) {
+                return;
+            }
 
-				float fraction = Math.min(0.33f, 300f / dist);
-				params.brightSpotFullFraction = fraction;
-				params.brightSpotFadeFraction = fraction;
+            spawnedExplosion = false;
+            float riftTimeout = normalWeaponMode ? NORMAL_RIFT_TIMEOUT : SYSTEM_RIFT_TIMEOUT;
+            if ((float) Math.random() > RIFT_SPAWN_THRESHOLD || forceRiftSpawn || (primary && sinceRiftSpawn > riftTimeout)) {
+                float damageMult = normalWeaponMode ? DAMAGE_MULT_NORMAL_WEAPON : 1f;
+                spawnRift(engine, beam.getSource(), to, damageMult, hasDamageTarget);
+                spawnedExplosion = true;
+                sinceRiftSpawn = 0f;
+            }
+        }
 
-				float arcSpeed = RiftLightningEffect.RIFT_LIGHTNING_SPEED;
-				params.movementDurOverride = Math.max(0.05f, dist / arcSpeed);
+        lightningInterval.advance(amount);
+        boolean lightning = lightningInterval.intervalElapsed() && length > MIN_LIGHTNING_DISTANCE
+                && ((float) Math.random() > LIGHTNING_THRESHOLD || (normalWeaponMode && spawnedExplosion));
+        if (primary || lightning) {
+            Vector2f midpoint = Vector2f.add(from, to, new Vector2f());
+            midpoint.scale(0.5f);
+            if (lightning) {
+                spawnLightning(engine, beam, from, to, length);
+                Global.getSoundPlayer().playSound("abyssal_glare_lightning", 1f, 1f, midpoint, new Vector2f());
+            }
+            if (primary) {
+                String sound = normalWeaponMode ? "abyssal_glare_loop" : "darkened_gaze_loop";
+                Global.getSoundPlayer().playLoop(sound, beam.getSource(), 1f, beam.getBrightness(),
+                        midpoint, beam.getSource().getVelocity());
+            }
+        }
 
-				ShipAPI ship = beam.getSource();
-				EmpArcEntityAPI arc = (EmpArcEntityAPI) engine.spawnEmpArcVisual(
-						from,
-						ship,
-						to,
-						ship,
-						80f, // thickness
-						color,
-						new Color(255, 255, 255, 255),
-						params
-				);
-				arc.setCoreWidthOverride(40f);
-				arc.setRenderGlowAtStart(false);
-				arc.setFadedOutAtStart(true);
-				arc.setSingleFlickerMode(true);
+        beam.getDamage().setForceHardFlux(true);
+        if (!fluxSpikeApplied && beam.getWeapon().getChargeLevel() == 1f && beam.getDamageTarget() != null) {
+            fluxSpikeApplied = true;
+            applyFluxSpike(beam);
+        }
+    }
 
-				Vector2f pt = Vector2f.add(from, to, new Vector2f());
-				pt.scale(0.5f);
+    private void spawnRift(CombatEngineAPI engine, ShipAPI source, Vector2f point, float damageMult, boolean hit) {
+        DamagingProjectileAPI explosion = engine.spawnDamagingExplosion(createExplosionSpec(damageMult), source, point);
+        if (hit) renderer.impact();
+        float radius = hit ? IMPACT_RIFT_RADIUS : MISS_RIFT_RADIUS;
+        NEParams rift = RiftCascadeMineExplosion.createStandardRiftParams(GLOW, radius);
+        rift.noiseMult = 6f;
+        rift.thickness = RIFT_THICKNESS;
+        rift.fadeIn = RIFT_FADE_IN;
+        rift.fadeOut = RIFT_FADE_OUT;
+        rift.spawnHitGlowAt = 1f;
+        rift.hitGlowSizeMult = 0.4f;
+        rift.underglow = null;
+        rift.numRiftsToSpawn = 1;
+        RiftCascadeMineExplosion.spawnStandardRift(explosion, rift);
+    }
 
-				Global.getSoundPlayer().playSound("abyssal_glare_lightning", 1f, 1f, pt, new Vector2f());
-			}
-		}
-		
-		if (normalWeaponMode) {
-			Vector2f pt = Vector2f.add(from, to, new Vector2f());
-			pt.scale(0.5f);
-			Global.getSoundPlayer().playLoop("abyssal_glare_loop", 
-											 beam.getSource(), 1f, beam.getBrightness(),
-											 pt, beam.getSource().getVelocity());
-		}
-		else if (primary) {
-			Vector2f pt = Vector2f.add(from, to, new Vector2f());
-			pt.scale(0.5f);
-			Global.getSoundPlayer().playLoop("darkened_gaze_loop", 
-					 beam.getSource(), 1f, beam.getBrightness(),
-					 pt, beam.getSource().getVelocity());
-		}
+    private void spawnLightning(CombatEngineAPI engine, BeamAPI beam, Vector2f from, Vector2f to, float length) {
+        EmpArcParams params = new EmpArcParams();
+        params.segmentLengthMult = 2f;
+        params.zigZagReductionFactor = 0.15f;
+        params.flickerRateMult = 0.5f;
+        float fraction = Math.min(MAX_BRIGHT_SPOT_FRACTION, BRIGHT_SPOT_LENGTH / length);
+        params.brightSpotFullFraction = fraction;
+        params.brightSpotFadeFraction = fraction;
+        params.movementDurOverride = Math.max(MIN_LIGHTNING_DURATION, length / RiftLightningEffect.RIFT_LIGHTNING_SPEED);
+        EmpArcEntityAPI arc = engine.spawnEmpArcVisual(from, beam.getSource(), to, beam.getDamageTarget(),
+                LIGHTNING_WIDTH, LIGHTNING, Color.WHITE, params);
+        arc.setCoreWidthOverride(LIGHTNING_CORE_WIDTH);
+        arc.setRenderGlowAtStart(false);
+        arc.setSingleFlickerMode(true);
+    }
 
-		// Spike the target's flux
-		final ShipAPI Ship = beam.getSource();
-		EMP_DAMAGE = beam.getWeapon().getDamage().getDamage() * 0.50f;
-		beam.getDamage().setForceHardFlux(true);
-		if (beam.getWeapon().getChargeLevel() == 1 && beam.getDamageTarget() != null && !triggered) {
-			triggered = true;
-			point.setX(beam.getTo().getX());
-			point.setY(beam.getTo().getY());
-			for (final ShipAPI Target : CombatUtils.getShipsWithinRange(point, TARGET_RANGE)) {
-				if (Target != Ship && Target.isAlive() && Target != beam.getDamageTarget() && !Target.isAlly() && !Target.isFighter() && !Target.isStationModule() && Target.getOriginalOwner() != Ship.getOriginalOwner()) {
-					OBJECTS.add(Target);
-				}
-				// calculate a number to raise target flux by
-				final float fluxmult = beam.getWeapon().getDamage().getDamage() * FLUXRAISE_MULT;
-				// get target max flux level
-				final float maxflux = Target.getMaxFlux();
-				//Check that the target can handle the flux; if so, raise target ship flux on hull hit
-				if (maxflux > (fluxmult * 2f)) { //1.5f
-					// Less harsh and more banal
-					//Target.getFluxTracker().increaseFlux(fluxmult, true);
-					// Now raise the target's flux level by 30%
-					Target.getFluxTracker().increaseFlux(maxflux * 0.3f, true);
-				}
-			}
-			for (final ShipAPI Fighter : CombatUtils.getShipsWithinRange(point, TARGET_RANGE)) {
-				if (Fighter.isFighter() && Fighter.isAlive() && !Fighter.isAlly() && Fighter.getOriginalOwner() != Ship.getOriginalOwner()) {
-					FTR.add(Fighter);
-				}
-				Collections.shuffle(OBJECTS);
-				Collections.shuffle(FTR);
-			}
-		}
-	}
-	
-	public DamagingExplosionSpec createExplosionSpec(float damageMult) {
-		float damage = RIFT_DAMAGE * damageMult;
-		DamagingExplosionSpec spec = new DamagingExplosionSpec(
-				0.1f, // duration
-				75f, // radius
-				50f, // coreRadius
-				damage, // maxDamage
-				damage / 2f, // minDamage
-				CollisionClass.PROJECTILE_FF, // collisionClass
-				CollisionClass.PROJECTILE_FIGHTER, // collisionClassByFighter
-				3f, // particleSizeMin
-				3f, // particleSizeRange
-				0.5f, // particleDuration
-				0, // particleCount
-				new Color(255,255,255,0), // particleColor
-				new Color(255,100,100,0)  // explosionColor
-				);
+    private void applyFluxSpike(BeamAPI beam) {
+        float fluxThreshold = beam.getWeapon().getDamage().getDamage() * MIN_FLUX_CAPACITY_MULT;
+        for (ShipAPI target : CombatUtils.getShipsWithinRange(beam.getTo(), TARGET_RANGE)) {
+            float maxFlux = target.getMaxFlux();
+            if (maxFlux > fluxThreshold) {
+                target.getFluxTracker().increaseFlux(maxFlux * FLUX_SPIKE_FRACTION, true);
+            }
+        }
+    }
 
-		spec.setDamageType(DamageType.ENERGY);
-		spec.setUseDetailedExplosion(false);
-		spec.setSoundSetId("abyssal_glare_explosion");
-		spec.setSoundVolume(damageMult);
-		return spec;		
-	}
+    public DamagingExplosionSpec createExplosionSpec(float damageMult) {
+        float damage = RIFT_DAMAGE * damageMult;
+        DamagingExplosionSpec spec = new DamagingExplosionSpec(
+                EXPLOSION_DURATION, EXPLOSION_RADIUS, EXPLOSION_CORE_RADIUS,
+                damage, damage / 2f, CollisionClass.PROJECTILE_FF, CollisionClass.PROJECTILE_FIGHTER,
+                MIN_PARTICLE_SIZE, PARTICLE_SIZE_RANGE, PARTICLE_DURATION, PARTICLE_COUNT,
+                PARTICLE_COLOR, EXPLOSION_COLOR
+        );
 
-	public static int clamp255(int x) {
-		return Math.max(240, Math.min(255, x));
-	}
-
+        spec.setDamageType(DamageType.ENERGY);
+        spec.setUseDetailedExplosion(false);
+        spec.setSoundSetId("abyssal_glare_explosion");
+        spec.setSoundVolume(damageMult);
+        return spec;
+    }
 }

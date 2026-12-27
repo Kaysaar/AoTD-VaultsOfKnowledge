@@ -32,16 +32,16 @@
   "barrelMode": "ALTERNATING",
   "animationType": "GLOW_AND_FLASH",
   "muzzleFlashSpec": {
-    "length": 100,
-    "spread": 5,
-    "particleSizeMin": 20,
-    "particleSizeRange": 20,
-    "particleDuration": 0.25,
-    "particleCount": 25,
+    "length": 75,
+    "spread": 4,
+    "particleSizeMin": 6,
+    "particleSizeRange": 8,
+    "particleDuration": 0.1,
+    "particleCount": 7,
     "particleColor": [
-      100,
-      100,
       255,
+      225,
+      160,
       255
     ]
   },

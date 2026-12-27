@@ -58,6 +58,9 @@ This vessel, should we ever try to build it, would be a forward leap in our unde
 aotd_tenebrium_superweapon_lance,Binding Forces of Entropy,"Following some promising studies into Tenebrium's unique lattice resonance, our scientists have thought of a unique prototype weapon that could, should it ever be constructed, pull flux directly from a ship's flux capacitors and convert it into directed energy with a surprising efficiency and with potential for devastating damage, with the added bonus of leaving a ship's flux capacitors empty, as if the ship had just vented.
 
 Though untested, the projections for possible firepower for such a weapon easily surpass even the most advanced armaments known to the Persean Sector.","aotd_shadowlance_1:20,aotd_shadowlance_2:20,aotd_shadowlance_3:20",aotd_shadowlance:WEAPON:300,"weapon,superweapon,dangerous",aotd_shadowlance:WEAPON:1,data.kaysaar.aotd.vok.scripts.specialprojects.projects.shroud.BindingShadowProject,aotd_vok
+aotd_fleija_project,FLEIJA,"Our engineers have a proposal for a captured THREAT processing unit. Given a single target, it could coordinate two waves of rockets from one missile. The first wave of Tenebrium-laced rockets would overload the target's shields. The second would release a swarm of THREAT nanobots onto the exposed hull.
+
+In simulations the crew had time to abandon ship. In every case the swarm kept working until the ship broke apart. The engineers have named their design FLEIJA (Flux-Entangled Lattice Erosion Initiator & Judicator Agent).","aotd_fleija_1:20,aotd_fleija_2:20,aotd_fleija_3:20",aotd_fleija:WEAPON:300,"weapon,superweapon,dangerous",aotd_fleija:WEAPON:1,data.kaysaar.aotd.vok.scripts.specialprojects.projects.FleijaProject,aotd_vok
 ,,,,,,,,
 ,,,,,,,,
 ,,,,,,,,

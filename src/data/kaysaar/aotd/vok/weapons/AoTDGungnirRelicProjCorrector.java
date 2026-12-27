@@ -5,43 +5,38 @@ import com.fs.starfarer.api.combat.BaseEveryFrameCombatPlugin;
 import com.fs.starfarer.api.combat.CombatEngineAPI;
 import com.fs.starfarer.api.combat.CombatEntityAPI;
 import com.fs.starfarer.api.input.InputEventAPI;
-import org.lwjgl.util.vector.Vector2f;
 
 import java.util.List;
 
-public class AoTDGungnirRelicProjCorrector  extends BaseEveryFrameCombatPlugin{
-    private transient float originalAngularVelocity;
-    private transient float facing;
-    private transient Vector2f originalVelocity;
-    private CombatEntityAPI proj;
-    float elapsed = 0f;
-    public static float maxSpeed = 5000f;
+public class AoTDGungnirRelicProjCorrector extends BaseEveryFrameCombatPlugin {
+    public static final float DEFAULT_MAX_SPEED = 5000f;
+    private static final float CORRECTION_DURATION = 5f;
+    public static float maxSpeed = DEFAULT_MAX_SPEED;
 
-    public AoTDGungnirRelicProjCorrector(CombatEntityAPI proj){
+    private final CombatEntityAPI proj;
+    private float elapsed;
+
+    public AoTDGungnirRelicProjCorrector(CombatEntityAPI proj) {
         this.proj = proj;
-        originalAngularVelocity = proj.getAngularVelocity();
-        this.facing = proj.getFacing();
-        this.originalVelocity = new Vector2f(proj.getVelocity());
     }
+
     @Override
     public void advance(float amount, List<InputEventAPI> events) {
         CombatEngineAPI engine = Global.getCombatEngine();
-        if(engine.isPaused() || proj == null ) return;
-        if(elapsed >= 5f){
-            cleanUp();
-        }
-         elapsed+=engine.getElapsedInLastFrame();
-        float speed = proj.getVelocity().length();
-        float differnce =  speed - maxSpeed;
-        if(differnce>0){
-            float factor = maxSpeed / speed;
-            proj.getVelocity().scale(factor);
-
-        }
-
+        if (engine.isPaused() || proj == null) return;
+        if (elapsed >= CORRECTION_DURATION) cleanUp();
+        elapsed += engine.getElapsedInLastFrame();
+        limitSpeed(proj);
     }
-    public void cleanUp(){
-        CombatEngineAPI engine = Global.getCombatEngine();
-        engine.removePlugin(this);
+
+    public static void limitSpeed(CombatEntityAPI projectile) {
+        float speed = projectile.getVelocity().length();
+        if (speed > maxSpeed) {
+            projectile.getVelocity().scale(maxSpeed / speed);
+        }
+    }
+
+    public void cleanUp() {
+        Global.getCombatEngine().removePlugin(this);
     }
 }

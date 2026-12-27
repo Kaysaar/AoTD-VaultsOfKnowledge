@@ -12,10 +12,10 @@
   "hardpointSprite": "graphics/weapons/shadowlancehardpoint.png",
   "hardpointGlowSprite": "graphics/weapons/shadowlanceglow.png",
   "glowColor": [
-    255,
-    50,
-    75,
-    255
+    150,
+    0,
+    30,
+    75
   ],
   "hitGlowRadius": 75,
   "renderHints": [
@@ -40,17 +40,17 @@
     255,
     30,
     45,
-    155
+    140
   ],
   "coreColor": [
     255,
-    255,
-    255,
-    255
+    50,
+    50,
+    185
   ],
   "width": 60,
   "textureType": SMOOTH,
-  "textureScrollSpeed": 300,
+  "textureScrollSpeed": 1400,
   "pixelsPerTexel": 2,
   "pierceSet": [
     PROJECTILE_FF,
